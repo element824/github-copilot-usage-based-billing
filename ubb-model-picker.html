@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Copilot · Model Selection Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="app-insights.js" defer></script>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-2: #faf8f3;
+    --surface-3: #f0ede5;
+    --border: #e3ded3;
+    --border-strong: #c9c2b3;
+    --ink: #1a1f2c;
+    --ink-2: #4a5260;
+    --ink-3: #7a8290;
+    --accent: #2a4ba0;
+    --accent-bg: #e8eef9;
+    --green: #137a4a;
+    --green-bg: #d9efe2;
+    --amber: #a35f00;
+    --amber-bg: #fbecd2;
+    --red: #b3261e;
+    --red-bg: #fadcd9;
+    --purple: #5b3aa6;
+    --purple-bg: #ebe4f6;
+    --teal: #0e7c86;
+    --teal-bg: #d4f0f2;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+
+    --shadow-sm: 0 1px 2px rgba(26,31,44,0.04);
+    --shadow-md: 0 4px 16px -4px rgba(26,31,44,0.10);
+    --shadow-lg: 0 8px 32px -8px rgba(26,31,44,0.14);
+    --radius: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(42,75,160,0.03) 0, transparent 50%),
+      radial-gradient(circle at 85% 75%, rgba(163,95,0,0.025) 0, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .app {
+    position: relative; z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 28px 64px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    flex-wrap: wrap; gap: 8px;
+  }
+  header .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header .home-btn {
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 600;
+    color: var(--ink-3);
+    text-decoration: none;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  header .home-btn:hover { color: var(--accent); border-color: var(--accent); }
+  header .mark {
+    font-family: var(--font-mono);
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-family: var(--font-display);
+    font-weight: 500; font-size: 22px;
+    letter-spacing: -0.01em;
+  }
+  header h1 em { font-style: italic; font-weight: 400; color: var(--ink-2); }
+  header .meta {
+    font-family: var(--font-mono);
+    font-size: 11px; color: var(--ink-3);
+  }
+
+  /* HERO */
+  .hero-card {
+    background: linear-gradient(135deg, var(--accent-bg) 0%, var(--surface-2) 100%);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: center;
+  }
+  .hero-card .lead h2 {
+    font-family: var(--font-display);
+    font-weight: 500; font-size: 24px;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .hero-card .lead h2 em { font-style: italic; color: var(--accent); }
+  .hero-card .lead p {
+    font-size: 14px;
+    color: var(--ink-2);
+    max-width: 640px;
+  }
+  .hero-card .auto-badge {
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 180px;
+  }
+  .hero-card .auto-badge .label {
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .hero-card .auto-badge .value {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .hero-card .auto-badge .sub {
+    font-size: 11px; color: var(--ink-2);
+  }
+
+  @media (max-width: 720px) {
+    .hero-card { grid-template-columns: 1fr; }
+  }
+
+  /* SECTION */
+  section { margin-bottom: 36px; }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 18px; font-weight: 500;
+    margin-bottom: 4px;
+    letter-spacing: -0.005em;
+  }
+  .section-sub {
+    font-size: 12px; color: var(--ink-3);
+    margin-bottom: 14px;
+  }
+
+  /* CONTROLS */
+  .controls {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .control-group .control-label {
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .chip-row {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .chip {
+    font-size: 12px; font-weight: 500;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--border-strong); }
+  .chip.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  @media (max-width: 720px) {
+    .controls { grid-template-columns: 1fr; }
+  }
+
+  /* MODEL GRID */
+  .model-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .model-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .model-card.dimmed {
+    opacity: 0.32;
+    filter: grayscale(0.4);
+  }
+  .model-card.unavailable {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .model-card .head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 10px;
+  }
+  .model-card .name {
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: 500;
+    color: var(--ink);
+  }
+  .model-card .vendor {
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .tier-badge {
+    font-family: var(--font-mono);
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tier-badge.tier-lightweight { background: var(--green-bg);  color: var(--green); }
+  .tier-badge.tier-versatile   { background: var(--accent-bg); color: var(--accent); }
+  .tier-badge.tier-powerful    { background: var(--amber-bg);  color: var(--amber); }
+  .tier-badge.tier-frontier    { background: var(--red-bg);    color: var(--red); }
+  .included-pill {
+    display: inline-block;
+    margin-left: 6px;
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.12em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--green);
+    color: #fff;
+    text-transform: uppercase;
+  }
+
+  .price-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .price-row .price-cell { display: flex; flex-direction: column; }
+  .price-row .price-label {
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .price-row .price-value {
+    font-size: 13px; font-weight: 600;
+    color: var(--ink);
+  }
+  .price-foot {
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    margin-top: -4px;
+  }
+
+  .model-card .desc {
+    font-size: 12.5px; color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .model-card .tags {
+    display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto;
+  }
+  .model-card .tag {
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--surface-3);
+    color: var(--ink-3);
+  }
+  .model-card .unavail-banner {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .model-card.unavailable .unavail-banner { display: block; }
+
+  /* COST LEGEND */
+  .legend {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+  .legend .swatch {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .legend .swatch .dot {
+    width: 10px; height: 10px; border-radius: 3px;
+  }
+
+  /* ANTI-PATTERNS */
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .pattern-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .pattern-card.tip {
+    border-left-color: var(--green);
+  }
+  .pattern-card .ptitle {
+    font-family: var(--font-display);
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .pattern-card .pbody {
+    font-size: 12.5px; color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .pattern-card .pbody strong { color: var(--ink); font-weight: 600; }
+
+  /* PERSONA RECIPES */
+  .persona-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .persona-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .persona-card h3 {
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .persona-card .subtitle {
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .persona-card .recipe-row {
+    display: flex; justify-content: space-between;
+    padding: 6px 0;
+    font-size: 12.5px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .persona-card .recipe-row:last-child { border-bottom: none; }
+  .persona-card .recipe-row .k {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .persona-card .recipe-row .v {
+    color: var(--ink);
+    font-weight: 500;
+    text-align: right;
+  }
+
+  /* CALLOUT */
+  .callout {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .callout strong { color: var(--amber); }
+
+  /* REFERENCES */
+  .refs {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+  .refs ul { list-style: none; padding: 0; margin: 0; }
+  .refs li {
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .refs li:last-child { border-bottom: none; }
+  .refs a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .refs a:hover { text-decoration: underline; }
+  .refs .src-label {
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    margin-right: 8px;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <a class="home-btn" href="index.html">← Home</a>
+      <span class="mark">Model Selection</span>
+      <h1>Which Copilot model · <em>and when</em></h1>
+    </div>
+    <div class="meta">v1 · sourced from docs.github.com</div>
+  </header>
+
+  <!-- HERO: Auto-first message -->
+  <div class="hero-card">
+    <div class="lead">
+      <h2>Default to <em>Auto</em>. Override when the task demands it.</h2>
+      <p>
+        GitHub Copilot Business and Enterprise expose 18+ models across OpenAI, Anthropic, Google, and xAI.
+        Customers don't need to memorise them — they need a clear rule: <strong>start with Auto model selection</strong>,
+        then escalate or downshift based on the task. This page maps GitHub's official task taxonomy to recommended models for the two UBB plans,
+        with the <strong>per-token AI Credit pricing</strong> (effective June 1, 2026) overlaid on every card.
+      </p>
+    </div>
+    <div class="auto-badge">
+      <div class="label">Default</div>
+      <div class="value">Auto</div>
+      <div class="sub">GitHub picks the best model<br>for each task</div>
+    </div>
+  </div>
+
+  <!-- TASK + PLAN FILTER -->
+  <section>
+    <div class="section-title">1 · Pick the task, see the model</div>
+    <div class="section-sub">
+      GitHub's docs group all models into five task categories. Filter by task and by plan to see what's recommended and what it costs.
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <div class="control-label">Task category</div>
+        <div class="chip-row" id="taskChips">
+          <span class="chip active" data-task="all">All</span>
+          <span class="chip" data-task="general">General coding & writing</span>
+          <span class="chip" data-task="fast">Fast / repetitive</span>
+          <span class="chip" data-task="reasoning">Deep reasoning & debugging</span>
+          <span class="chip" data-task="agentic">Agentic development</span>
+          <span class="chip" data-task="visual">Visuals (diagrams, screenshots)</span>
+        </div>
+      </div>
+      <div class="control-group">
+        <div class="control-label">Plan</div>
+        <div class="chip-row" id="planChips">
+          <span class="chip active" data-plan="business">Business</span>
+          <span class="chip" data-plan="enterprise">Enterprise</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="model-grid" id="modelGrid"></div>
+
+    <div class="legend">
+      <span class="swatch"><span class="dot" style="background:var(--green)"></span> Lightweight — fast / cheap (output ≤ ~$5/1M)</span>
+      <span class="swatch"><span class="dot" style="background:var(--accent)"></span> Versatile — general workhorse (output ~$5–$15/1M)</span>
+      <span class="swatch"><span class="dot" style="background:var(--amber)"></span> Powerful — deep reasoning / premium (output ~$10–$25/1M)</span>
+      <span class="swatch"><span class="dot" style="background:var(--red)"></span> Frontier — highest cost (output $25–$30/1M)</span>
+      <span class="swatch"><span class="dot" style="background:#fff;border:1.5px solid var(--green)"></span> <strong>Included</strong> — no AI Credits consumed</span>
+    </div>
+
+    <div class="callout">
+      <strong>Pricing source —</strong> All rates shown are GitHub's published <strong>Usage-Based Billing</strong> per-token prices (per 1M tokens), effective <strong>June 1, 2026</strong> for Copilot Business and Enterprise.
+      Tokens are converted to <strong>GitHub AI Credits</strong> (1 AI Credit = $0.01 USD) and drawn from the per-user pooled allowance. Code completions and next-edit suggestions are <strong>not</strong> billed in AI Credits.
+      See <a href="https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing" target="_blank" rel="noopener">Models and pricing</a> for the authoritative tables.
+    </div>
+  </section>
+
+  <!-- ANTI-PATTERNS -->
+  <section>
+    <div class="section-title">2 · Anti-patterns to call out</div>
+    <div class="section-sub">The four most expensive customer mistakes — and how to avoid them.</div>
+    <div class="pattern-grid">
+      <div class="pattern-card">
+        <div class="ptitle">⚠️ Frontier model on autocomplete-style tasks</div>
+        <div class="pbody">
+          Using <strong>Claude Opus 4.7 ($25 / 1M out)</strong> or <strong>GPT-5.5 ($30 / 1M out)</strong> for "rename this variable" or "add a docstring" burns 10–15× more AI Credits than
+          <strong>GPT-5 mini ($2 / 1M out, included)</strong> for no quality gain. Reach for Powerful-tier models only when reasoning depth is the bottleneck.
+        </div>
+      </div>
+      <div class="pattern-card">
+        <div class="ptitle">⚠️ Powerful model left on for agent loops</div>
+        <div class="pbody">
+          Agent mode often sends <strong>dozens of follow-up prompts</strong> per task — each one is billed per token. Pair agent workflows with
+          <strong>GPT-5.2-Codex / GPT-5.3-Codex / GPT-5.4 mini</strong> (Lightweight–Versatile tier) instead of Sonnet 4.6 or Opus when the task doesn't demand frontier reasoning.
+        </div>
+      </div>
+      <div class="pattern-card">
+        <div class="ptitle">⚠️ No user-level budget set</div>
+        <div class="pbody">
+          Without a user-level budget, a single power user on Opus 4.7 can drain a meaningful share of the org's AI Credit pool in days.
+          Set <strong>per-user budgets</strong> for everyone; raise the cap explicitly for senior / agentic users.
+        </div>
+      </div>
+      <div class="pattern-card tip">
+        <div class="ptitle">✅ Use Auto, then promote</div>
+        <div class="pbody">
+          Start every team on <strong>Auto model selection</strong>. Only allow-list specific Powerful-tier models for users / teams whose work justifies it.
+          This is the single highest-leverage governance move — it prevents accidental Opus / GPT-5.5 spend across the org.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFERENCES -->
+  <section>
+    <div class="section-title">3 · Authoritative references</div>
+    <div class="section-sub">All recommendations on this page are sourced from public GitHub documentation.</div>
+    <div class="refs">
+      <ul>
+        <li>
+          <span class="src-label">Pricing</span>
+          <a href="https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing" target="_blank" rel="noopener">Models and pricing for GitHub Copilot</a>
+          — per-token AI Credit rates per model (effective June 1, 2026). Source for every price on this page.
+        </li>
+        <li>
+          <span class="src-label">Task → model</span>
+          <a href="https://docs.github.com/en/copilot/reference/ai-models/model-comparison" target="_blank" rel="noopener">AI model comparison</a>
+          — official five-task taxonomy and per-task model recommendations.
+        </li>
+        <li>
+          <span class="src-label">Plan availability</span>
+          <a href="https://docs.github.com/en/copilot/get-started/plans#models" target="_blank" rel="noopener">Plans for GitHub Copilot — Models</a>
+          — which models are included in Business vs Enterprise.
+        </li>
+        <li>
+          <span class="src-label">UBB mechanics</span>
+          <a href="https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-organizations-and-enterprises" target="_blank" rel="noopener">Usage-based billing for organizations and enterprises</a>
+          — AI Credits, pool, additional-usage policy, budgets.
+        </li>
+        <li>
+          <span class="src-label">Auto selection</span>
+          <a href="https://docs.github.com/en/copilot/concepts/auto-model-selection" target="_blank" rel="noopener">About Copilot auto model selection</a>
+          — how Auto picks the best model for each task.
+        </li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Per-token UBB pricing sourced from docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing (May 2026).
+  // Prices are USD per 1 million tokens. tier = GitHub's official capability label (Lightweight/Versatile/Powerful).
+  // included = true means the model does not consume AI Credits on Business/Enterprise plans.
+  const MODELS = [
+    // OpenAI ---------------------------------------------------------------
+    { name: 'GPT-5 mini',          vendor: 'OpenAI',    tier: 'lightweight', included: true,
+      input: 0.25, cached: 0.025, output: 2.00,
+      desc: 'Reliable default for most coding and writing. Multimodal. Included \u2014 no AI Credits consumed.',
+      tasks: ['general','reasoning','visual'],
+      plans: { business:true, enterprise:true } },
+    { name: 'GPT-4.1',             vendor: 'OpenAI',    tier: 'versatile', included: true,
+      input: 2.00, cached: 0.50, output: 8.00,
+      desc: 'Fast, accurate code completions and explanations. Solid general-purpose default. Included \u2014 no AI Credits consumed.',
+      tasks: ['general'],
+      plans: { business:true, enterprise:true } },
+    { name: 'GPT-5.4 mini',        vendor: 'OpenAI',    tier: 'lightweight',
+      input: 0.75, cached: 0.075, output: 4.50,
+      desc: 'Tuned for agentic codebase exploration. Especially effective with grep-style tools.',
+      tasks: ['agentic'],
+      plans: { business:true, enterprise:true } },
+    { name: 'GPT-5.2',             vendor: 'OpenAI',    tier: 'versatile',
+      input: 1.75, cached: 0.175, output: 14.00,
+      desc: 'Multi-step problem solving and architecture-level analysis.',
+      tasks: ['reasoning'],
+      plans: { business:true, enterprise:true } },
+    { name: 'GPT-5.2-Codex',       vendor: 'OpenAI',    tier: 'powerful',
+      input: 1.75, cached: 0.175, output: 14.00,
+      desc: 'Tuned for agentic software development tasks.',
+      tasks: ['agentic'],
+      plans: { business:true, enterprise:true } },
+    { name: 'GPT-5.3-Codex',       vendor: 'OpenAI',    tier: 'powerful',
+      input: 1.75, cached: 0.175, output: 14.00,
+      desc: 'Higher-quality code on complex engineering: features, tests, debugging, refactors, reviews.',
+      tasks: ['general','agentic'],
+      plans: { business:true, enterprise:true } },
+    { name: 'GPT-5.4',             vendor: 'OpenAI',    tier: 'versatile',
+      input: 2.50, cached: 0.25, output: 15.00,
+      desc: 'Deep reasoning, multi-step problem solving, architecture analysis. Pricing applies to prompts \u2264272K tokens.',
+      tasks: ['reasoning'],
+      plans: { business:true, enterprise:true } },
+    { name: 'GPT-5.5',             vendor: 'OpenAI',    tier: 'frontier',
+      input: 5.00, cached: 0.50, output: 30.00,
+      desc: 'Top-end OpenAI reasoning. Use only when reasoning depth is the bottleneck.',
+      tasks: ['reasoning'],
+      plans: { business:true, enterprise:true } },
+
+    // Anthropic ------------------------------------------------------------
+    { name: 'Claude Haiku 4.5',    vendor: 'Anthropic', tier: 'versatile',
+      input: 1.00, cached: 0.10, cacheWrite: 1.25, output: 5.00,
+      desc: 'Fast, lightweight Claude. Ideal for small functions, syntax help, prototyping.',
+      tasks: ['fast'],
+      plans: { business:true, enterprise:true } },
+    { name: 'Claude Sonnet 4.5',   vendor: 'Anthropic', tier: 'versatile',
+      input: 3.00, cached: 0.30, cacheWrite: 3.75, output: 15.00,
+      desc: 'General-purpose coding and agent tasks. Strong reasoning under context pressure.',
+      tasks: ['general','agentic','reasoning'],
+      plans: { business:true, enterprise:true } },
+    { name: 'Claude Sonnet 4.6',   vendor: 'Anthropic', tier: 'versatile',
+      input: 3.00, cached: 0.30, cacheWrite: 3.75, output: 15.00,
+      desc: 'Improves on 4.5 with more reliable completions and smarter reasoning. Multimodal.',
+      tasks: ['general','agentic','reasoning','visual'],
+      plans: { business:true, enterprise:true } },
+    { name: 'Claude Opus 4.5',     vendor: 'Anthropic', tier: 'powerful',
+      input: 5.00, cached: 0.50, cacheWrite: 6.25, output: 25.00,
+      desc: 'Anthropic frontier reasoning. Reach for it on hard, multi-file problems. Enterprise only.',
+      tasks: ['reasoning'],
+      plans: { business:false, enterprise:true } },
+    { name: 'Claude Opus 4.6',     vendor: 'Anthropic', tier: 'powerful',
+      input: 5.00, cached: 0.50, cacheWrite: 6.25, output: 25.00,
+      desc: 'Frontier reasoning. Sophisticated multi-step problem solving. Enterprise only.',
+      tasks: ['reasoning'],
+      plans: { business:false, enterprise:true } },
+    { name: 'Claude Opus 4.7',     vendor: 'Anthropic', tier: 'powerful',
+      input: 5.00, cached: 0.50, cacheWrite: 6.25, output: 25.00,
+      desc: "Anthropic's most powerful current model. Reserve for the hardest reasoning problems.",
+      tasks: ['reasoning'],
+      plans: { business:true, enterprise:true } },
+
+    // Google ---------------------------------------------------------------
+    { name: 'Gemini 2.5 Pro',      vendor: 'Google',    tier: 'powerful',
+      input: 1.25, cached: 0.125, output: 10.00,
+      desc: 'Complex code generation, debugging, and research workflows. Pricing applies to prompts \u2264200K tokens.',
+      tasks: ['reasoning'],
+      plans: { business:true, enterprise:true } },
+    { name: 'Gemini 3 Flash',      vendor: 'Google',    tier: 'lightweight',
+      input: 0.50, cached: 0.05, output: 3.00,
+      desc: 'Fast, reliable answers to lightweight coding questions. Public preview.',
+      tasks: ['fast'],
+      plans: { business:true, enterprise:true } },
+    { name: 'Gemini 3.1 Pro',      vendor: 'Google',    tier: 'powerful',
+      input: 2.00, cached: 0.20, output: 12.00,
+      desc: 'Long-context reasoning. Effective edit-then-test loops with high tool precision. Multimodal. Public preview.',
+      tasks: ['reasoning','visual'],
+      plans: { business:true, enterprise:true } },
+
+    // xAI ------------------------------------------------------------------
+    { name: 'Grok Code Fast 1',    vendor: 'xAI',       tier: 'lightweight',
+      input: 0.20, cached: 0.02, output: 1.50,
+      desc: 'Specialised coding model. Strong on generation and debugging across many languages.',
+      tasks: ['general'],
+      plans: { business:true, enterprise:true } },
+  ];
+
+  const TASK_LABEL = {
+    general:   'General coding & writing',
+    fast:      'Fast / repetitive',
+    reasoning: 'Deep reasoning',
+    agentic:   'Agentic dev',
+    visual:    'Visuals',
+  };
+  const TIER_LABEL = {
+    lightweight: 'Lightweight',
+    versatile:   'Versatile',
+    powerful:    'Powerful',
+    frontier:    'Frontier',
+  };
+
+  const fmt = v => v < 1 ? `$${v.toFixed(2)}` : `$${v.toFixed(2)}`;
+
+  let activeTask = 'all';
+  let activePlan = 'business';
+
+  function renderGrid() {
+    const grid = document.getElementById('modelGrid');
+    grid.innerHTML = '';
+    MODELS.forEach(m => {
+      const matchesTask = activeTask === 'all' || m.tasks.includes(activeTask);
+      const matchesPlan = m.plans[activePlan];
+
+      const card = document.createElement('div');
+      card.className = 'model-card';
+      if (!matchesTask) card.classList.add('dimmed');
+      if (!matchesPlan) card.classList.add('unavailable');
+
+      const tierLabel = TIER_LABEL[m.tier];
+      const includedPill = m.included ? `<span class="included-pill">Included</span>` : '';
+      const tags = m.tasks.map(t => `<span class="tag">${TASK_LABEL[t]}</span>`).join('');
+      const cacheWriteLine = m.cacheWrite
+        ? `<div class="price-foot">+ cache write ${fmt(m.cacheWrite)} / 1M</div>`
+        : '';
+
+      card.innerHTML = `
+        <div class="head">
+          <div>
+            <div class="name">${m.name}${includedPill}</div>
+            <div class="vendor">${m.vendor}</div>
+          </div>
+          <div class="tier-badge tier-${m.tier}">${tierLabel}</div>
+        </div>
+        <div class="desc">${m.desc}</div>
+        <div class="price-row">
+          <div class="price-cell">
+            <span class="price-label">Input / 1M</span>
+            <span class="price-value">${fmt(m.input)}</span>
+          </div>
+          <div class="price-cell">
+            <span class="price-label">Output / 1M</span>
+            <span class="price-value">${fmt(m.output)}</span>
+          </div>
+          <div class="price-cell">
+            <span class="price-label">Cached input / 1M</span>
+            <span class="price-value">${fmt(m.cached)}</span>
+          </div>
+          <div class="price-cell">
+            <span class="price-label">AI Credits / 1M out</span>
+            <span class="price-value">${Math.round(m.output * 100)}</span>
+          </div>
+        </div>
+        ${cacheWriteLine}
+        <div class="tags">${tags}</div>
+        <div class="unavail-banner">Not in this plan</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function wireChips(containerId, attr, setter) {
+    const chips = document.querySelectorAll(`#${containerId} .chip`);
+    chips.forEach(c => c.addEventListener('click', () => {
+      chips.forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      setter(c.dataset[attr]);
+      renderGrid();
+    }));
+  }
+
+  wireChips('taskChips', 'task', v => activeTask = v);
+  wireChips('planChips', 'plan', v => activePlan = v);
+  renderGrid();
+</script>
+  <div class="ubb-disclaimer" style="max-width:900px;margin:40px auto 24px;padding:16px 20px;border-top:1px solid #e3ded3;font-size:11px;line-height:1.6;color:#4a5160;text-align:center;font-style:italic;">
+    This content has been authored by Microsoft Asia Developer GBB and is based on publicly available GitHub Copilot documentation. It has not been validated across all supported configurations. While the team makes continuous efforts to stay aligned with the latest documentation, users are advised to verify details against official GitHub documentation before making any decisions.
+  </div>
+</body>
+</html>

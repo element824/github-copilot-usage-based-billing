@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Copilot · How to Size AI Credits per User</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="app-insights.js" defer></script>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-2: #faf8f3;
+    --surface-3: #f0ede5;
+    --border: #e3ded3;
+    --border-strong: #c9c2b3;
+    --ink: #1a1f2c;
+    --ink-2: #4a5260;
+    --ink-3: #7a8290;
+    --accent: #2a4ba0;
+    --accent-bg: #e8eef9;
+    --green: #137a4a;
+    --green-bg: #d9efe2;
+    --amber: #a35f00;
+    --amber-bg: #fbecd2;
+    --red: #b3261e;
+    --red-bg: #fadcd9;
+    --purple: #5b3aa6;
+    --purple-bg: #ebe4f6;
+    --teal: #0e7c86;
+    --teal-bg: #d4f0f2;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    --shadow-md: 0 4px 16px -4px rgba(26,31,44,0.10);
+    --shadow-lg: 0 8px 32px -8px rgba(26,31,44,0.14);
+    --radius: 12px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 980px; margin: 0 auto; padding: 32px 28px 80px; }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  header .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-bg);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  header h1 em { font-style: italic; font-weight: 400; color: var(--ink-2); }
+  header .tagline { font-size: 16px; color: var(--ink-3); max-width: 620px; margin: 0 auto; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #1a1f2c 0%, #2a4ba0 100%);
+    color: white;
+    padding: 36px 40px;
+    border-radius: var(--radius);
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '◎';
+    position: absolute;
+    font-size: 240px;
+    opacity: 0.08;
+    right: -10px;
+    top: -60px;
+    line-height: 1;
+  }
+  .hero h2 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .hero p {
+    font-size: 15.5px;
+    opacity: 0.92;
+    line-height: 1.7;
+    max-width: 680px;
+    position: relative;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+    position: relative;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 14px 16px;
+    border-radius: 8px;
+  }
+  .hero-stat .num {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .hero-stat .num small {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.7;
+    margin-left: 2px;
+  }
+  .hero-stat .lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  /* SECTION */
+  .section { margin-bottom: 40px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .section-num {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    color: white;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-header h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+  }
+  .section-header .sub {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-left: auto;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .card-body { padding: 24px 26px; }
+  .card p { color: var(--ink-2); margin-bottom: 12px; }
+  .card p:last-child { margin-bottom: 0; }
+  .card strong { color: var(--ink); }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead th {
+    background: var(--surface-3);
+    color: var(--ink);
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-2);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td strong { color: var(--ink); }
+  td .pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    letter-spacing: 0.04em;
+  }
+  .pill.low    { color: var(--green);  background: var(--green-bg); }
+  .pill.med    { color: var(--amber);  background: var(--amber-bg); }
+  .pill.high   { color: var(--red);    background: var(--red-bg); }
+  .pill.free   { color: var(--teal);   background: var(--teal-bg); }
+  .pill.info   { color: var(--accent); background: var(--accent-bg); }
+
+  /* POOL HIGHLIGHT */
+  .pool-highlight {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 28px;
+    align-items: center;
+    margin-top: 24px;
+    background: linear-gradient(135deg, #faf8f3 0%, #f0ede5 100%);
+    border: 1px solid var(--border-strong);
+    border-left: 5px solid var(--purple);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+    box-shadow: var(--shadow-md);
+  }
+  .pool-label {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--purple);
+    background: var(--purple-bg);
+    padding: 4px 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .pool-left h4 {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+  .pool-left h4 em { font-style: italic; color: var(--purple); }
+  .pool-left p { color: var(--ink-2); font-size: 14.5px; margin: 0; }
+  .pool-right {
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 18px 14px;
+  }
+  .pool-eq {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    margin-bottom: 8px;
+  }
+  .pool-num { font-size: 20px; font-weight: 600; color: var(--ink); display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; }
+  .pool-num small { font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; color: var(--ink-3); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 3px; }
+  .pool-x { font-size: 16px; color: var(--ink-3); font-weight: 500; }
+  .pool-result {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--purple);
+    background: var(--purple-bg);
+    padding: 6px 12px 4px;
+    border-radius: 8px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+  }
+  .pool-result small { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; color: var(--purple); opacity: 0.85; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 3px; }
+  .pool-cap {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    line-height: 1.5;
+  }
+  @media (max-width: 720px) {
+    .pool-highlight { grid-template-columns: 1fr; gap: 18px; }
+  }
+
+  /* BUDGET EXAMPLE (step-by-step worked example) */
+  .budget-example {
+    margin-top: 22px;
+    background: #fbfaf6;
+    border: 1px solid var(--border-strong);
+    border-left: 5px solid var(--purple);
+    border-radius: var(--radius);
+    padding: 22px 26px 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .budget-example h4 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+  .budget-example .lede {
+    color: var(--ink-2);
+    font-size: 14.5px;
+    margin: 0 0 18px;
+  }
+  .step-row {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 14px 0;
+    border-top: 1px dashed var(--border);
+  }
+  .step-row:first-of-type { border-top: none; padding-top: 4px; }
+  .step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .step-content strong { color: var(--ink); font-size: 14.5px; }
+  .step-content p { margin: 4px 0 8px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+  .eq {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 4px;
+  }
+  .eq strong { color: var(--purple); }
+  .budget-example .why {
+    margin-top: 18px;
+    padding: 12px 14px;
+    background: var(--purple-bg);
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  /* PERSONA GRID */
+  .persona-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .persona {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+  }
+  .persona-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .persona-head h4 {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .persona-head .credits {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-bg);
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .persona p { font-size: 14px; color: var(--ink-3); }
+
+  /* MATH-BOX (where do numbers come from) */
+  details.math-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: 8px;
+    margin-top: 16px;
+    overflow: hidden;
+  }
+  details.math-box summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 20px;
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 14.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  details.math-box summary::-webkit-details-marker { display: none; }
+  details.math-box summary::before {
+    content: '▸';
+    color: var(--teal);
+    font-size: 12px;
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  details.math-box[open] summary::before { transform: rotate(90deg); }
+  details.math-box summary .hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-3);
+    margin-left: 4px;
+  }
+  details.math-box .math-body {
+    padding: 6px 20px 18px;
+    color: var(--ink-2);
+    font-size: 14px;
+    border-top: 1px solid var(--border);
+  }
+  details.math-box .math-body p { margin: 12px 0; }
+  details.math-box .math-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin-top: 6px;
+  }
+  details.math-box .math-body thead th {
+    background: var(--surface-3);
+    padding: 8px 12px;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid var(--border-strong);
+    color: var(--ink-2);
+  }
+  details.math-box .math-body tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink-2);
+  }
+  details.math-box .math-body tbody tr:last-child td { border-bottom: none; }
+  details.math-box .math-body .muted {
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  details.math-box .math-body .footnote {
+    font-size: 13px;
+    margin-top: 14px;
+    color: var(--ink-2);
+  }
+  details.math-box .math-body .footnote.muted { color: var(--ink-3); }
+  details.math-box .math-body strong { color: var(--ink); }
+
+  /* FORMULA / EXAMPLE BOX */
+  .example {
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 18px 22px;
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+  .example strong { color: var(--ink); }
+  .example .out {
+    display: inline-block;
+    background: var(--green-bg);
+    color: var(--green);
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+
+  /* CALLOUT */
+  .callout {
+    display: flex;
+    gap: 14px;
+    background: var(--amber-bg);
+    border: 1px solid #f0d99c;
+    border-left: 4px solid var(--amber);
+    padding: 16px 18px;
+    border-radius: 8px;
+    margin-top: 18px;
+  }
+  .callout .icon {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--amber);
+    flex-shrink: 0;
+  }
+  .callout p { color: #6b4500; font-size: 14px; margin: 0; }
+  .callout p strong { color: #4a3000; }
+
+  .callout.info { background: var(--accent-bg); border-color: #cdd8ef; border-left-color: var(--accent); }
+  .callout.info .icon { color: var(--accent); }
+  .callout.info p { color: #1b3470; }
+  .callout.info p strong { color: #0e1f4a; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    position: relative;
+    padding: 10px 0 10px 34px;
+    border-bottom: 1px dashed var(--border);
+    color: var(--ink-2);
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    color: var(--green);
+    font-weight: 700;
+    background: var(--green-bg);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .checklist li strong { color: var(--ink); }
+
+  /* DECISION MATRIX */
+  .matrix .pill { white-space: nowrap; }
+
+  /* CALCULATOR */
+  .calc-intro { color: var(--ink-2); margin-bottom: 18px; }
+  .calc-section-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 6px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .calc-field {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 14px 12px;
+  }
+  .calc-field label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+  .calc-field .hint {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 6px;
+    font-style: italic;
+  }
+  .calc-field input[type="number"] {
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .calc-field input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-bg);
+  }
+  .calc-field--readonly { background: var(--surface-3); }
+  .calc-readonly {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink-2);
+    padding: 8px 10px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .calc-readonly small {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink-3);
+    letter-spacing: 0.06em;
+    margin-left: 4px;
+  }
+  .calc-disclaimer {
+    margin-top: 18px;
+    background: #fff8e6;
+    border: 1px solid #f0d98c;
+    border-left: 3px solid var(--amber);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #6b4500;
+  }
+  .calc-disclaimer strong { color: var(--amber); }
+  .calc-assumption-note {
+    margin: 14px 0 4px;
+    padding: 10px 14px;
+    background: var(--surface-3);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .calc-assumption-note strong { color: var(--ink); }
+  .calc-rationale {
+    margin: 8px 0 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-size: 13px;
+    color: var(--ink-2);
+    overflow: hidden;
+  }
+  .calc-rationale > summary {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    list-style: none;
+    user-select: none;
+  }
+  .calc-rationale > summary::before {
+    content: '▸';
+    display: inline-block;
+    margin-right: 8px;
+    transition: transform 0.15s ease;
+    color: var(--ink-3);
+  }
+  .calc-rationale[open] > summary::before { transform: rotate(90deg); }
+  .calc-rationale > summary::-webkit-details-marker { display: none; }
+  .calc-rationale-body {
+    padding: 4px 18px 16px;
+    border-top: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  .calc-rationale-body p { margin: 10px 0; }
+  .calc-rationale-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 12px 0;
+  }
+  @media (max-width: 720px) {
+    .calc-rationale-grid { grid-template-columns: 1fr; }
+  }
+  .calc-rationale-grid h5 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .calc-rationale-grid ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .calc-rationale-grid li { margin-bottom: 6px; }
+  .calc-rationale-grid strong { color: var(--ink); }
+  .calc-rationale-foot {
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+    color: var(--ink-3);
+    font-size: 12.5px;
+  }
+  .calc-rationale-foot strong { color: var(--ink-2); }
+  .calc-assumptions {
+    background: var(--surface-3);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .calc-assumptions strong { color: var(--ink); }
+  .calc-assumptions ul { list-style: none; padding: 0; margin: 8px 0 0; }
+  .calc-assumptions li {
+    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .calc-assumptions li span:first-child::before {
+    content: '•';
+    color: var(--ink-3);
+    margin-right: 8px;
+  }
+  .calc-assumptions li code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--purple);
+    background: var(--purple-bg);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .calc-result {
+    background: linear-gradient(135deg, #1a1f2c 0%, #2a4ba0 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 22px 26px;
+  }
+  .calc-result h4 {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .calc-result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .calc-out {
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 8px;
+    padding: 14px 14px 12px;
+  }
+  .calc-out .lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .calc-out .val {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    display: block;
+    line-height: 1.1;
+  }
+  .calc-out .val small {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.75;
+    margin-left: 4px;
+  }
+  .calc-formula {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .calc-formula b { color: #ffd479; font-weight: 600; }
+  .calc-verdict {
+    font-size: 14px;
+    line-height: 1.6;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    opacity: 0.95;
+  }
+  .calc-verdict strong { color: #ffd479; }
+  @media (max-width: 720px) {
+    .calc-grid, .calc-result-grid { grid-template-columns: 1fr; }
+  }
+
+  /* FOOTER REFS */
+  footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  footer .label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+  }
+  footer .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+  }
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13.5px;
+    border-bottom: 1px dotted var(--accent);
+  }
+  footer a:hover { border-bottom-style: solid; }
+
+  @media (max-width: 720px) {
+    header h1 { font-size: 26px; }
+    .hero { padding: 28px 22px; }
+    .hero-stats { grid-template-columns: 1fr; }
+    .persona-grid { grid-template-columns: 1fr; }
+    .card-body { padding: 20px; }
+    table { font-size: 13px; }
+    thead th, tbody td { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <span class="badge">GitHub Copilot · Usage-Based Billing</span>
+    <h1>How to Size <em>AI Credits</em> per User</h1>
+    <p class="tagline">A practical 5-step approach for customers planning their Copilot Business or Copilot Enterprise spend.</p>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h2>Don't guess a session cost — model the token driver.</h2>
+    <p>Per-user AI Credit needs vary wildly by task, codebase, and model choice. The reliable way is to anchor on one atomic unit — tokens per task — calibrate it against a short instrumented pilot, then forecast a low / expected / high range you reconcile against actuals every week.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="num">1,900 <small>credits</small></span>
+        <span class="lbl">Business / user / month</span>
+      </div>
+      <div class="hero-stat">
+        <span class="num">3,900 <small>credits</small></span>
+        <span class="lbl">Enterprise / user / month</span>
+      </div>
+      <div class="hero-stat">
+        <span class="num">$0.01</span>
+        <span class="lbl">= 1 AI credit (fixed)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h3>Anchor on a per-task token driver model</h3>
+    </div>
+    <div class="card"><div class="card-body">
+      <p><strong>Don't start from a session-cost guess.</strong> Anchor everything on one atomic unit — the tokens a single task consumes — so the estimate stays explainable and you can re-price it by swapping models without redoing the whole thing.</p>
+      <div class="example">
+        <strong>tokens / task</strong> = (context tokens × turns) + output + reasoning / tool overhead
+        <span class="out">one atomic unit</span>
+      </div>
+      <p style="margin-top:16px;"><strong>What moves each term</strong> — why two “identical” tasks can burn wildly different amounts:</p>
+      <ul class="checklist">
+        <li><strong>Breadth → context tokens.</strong> Large, tightly coupled codebases force the AI to load more context just to make one safe change. Architecture matters more than raw line count.</li>
+        <li><strong>Depth → turns + reasoning.</strong> Ambiguous requirements, gnarly logic, and missing tests create more iterations and dead ends — that is what inflates turns and reasoning overhead.</li>
+        <li><strong>Code health → tool overhead.</strong> Good docs, types, and tests let the AI land changes fast. Legacy code with none of that multiplies exploration and can become the biggest swing factor.</li>
+      </ul>
+      <div class="callout info">
+        <span class="icon">i</span>
+        <p><strong>Why per-task, not per-session?</strong> A session-cost guess hides all of this. The token unit keeps every driver visible — so when someone asks “why is this number what it is?” you can point at context, turns, and overhead, and re-price in seconds when the model mix changes.</p>
+      </div>
+      <p style="margin-top:18px;">You price the unit <em>last</em>: multiply tokens by the model's rate, then convert to credits at <strong>$0.01 each</strong>. Every paid license already includes a monthly credit baseline to net against:</p>
+      <table>
+        <thead>
+          <tr><th>Plan</th><th>Included credits / user / month</th><th>USD equivalent</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Copilot Business</strong></td><td>1,900 credits</td><td>~$19</td></tr>
+          <tr><td><strong>Copilot Enterprise</strong></td><td>3,900 credits</td><td>~$39</td></tr>
+        </tbody>
+      </table>
+    </div></div>
+
+    <!-- POOLING HIGHLIGHT -->
+    <div class="pool-highlight">
+      <div class="pool-left">
+        <span class="pool-label">Key concept</span>
+        <h4>Credits are <em>pooled</em> at the org / enterprise level</h4>
+        <p>You are not sizing each individual user — you are sizing one <strong>shared pool</strong>. Heavy users automatically draw from lighter users' share, so plan around the team average plus headroom for outliers.</p>
+      </div>
+      <div class="pool-right">
+        <div class="pool-eq">
+          <span class="pool-num">100 <small>licenses</small></span>
+          <span class="pool-x">×</span>
+          <span class="pool-num">1,900 <small>credits / user</small></span>
+          <span class="pool-x">=</span>
+          <span class="pool-result">190,000 <small>credits / month</small></span>
+        </div>
+        <span class="pool-cap">Business licenses × included credits per user = one shared monthly pool of AI credits</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h3>Calibrate with a 1–2 week instrumented pilot</h3>
+    </div>
+
+    <div class="card" style="margin-bottom: 18px;"><div class="card-body">
+      <p><strong>Replace assumed numbers with observed ones before you extrapolate.</strong> Run a <strong>1–2 week pilot</strong> with a representative slice of the team and pull <em>actual</em> per-task token counts from admin telemetry — the GitHub Copilot usage dashboard (and the equivalent Console / admin usage reports for any other tools in the mix).</p>
+      <ul class="checklist">
+        <li><strong>Pick a representative slice</strong> — a few people from each kind of work, not just the power users, so the sample mirrors the real team.</li>
+        <li><strong>Pull per-task token counts</strong> straight from the admin usage telemetry instead of estimating them by hand.</li>
+        <li><strong>Use the median, not the mean.</strong> A handful of giant runs skew the average; the observed <strong>P50</strong> is the figure that holds up when you scale out.</li>
+        <li><strong>Swap your assumptions out</strong> — every placeholder figure below gets replaced by a median measured in your own pilot.</li>
+      </ul>
+      <div class="callout info">
+        <span class="icon">i</span>
+        <p><strong>Why a per-developer monthly median is so stable:</strong> a 10-developer team can have one tiny config tweak that burns ~20K tokens and an agent session beside it that burns ~1.5M. You can't predict either task upfront — but after two weeks of real usage the team often settles around a <strong>median of ~8M tokens per developer per month</strong>, and that's the number that actually holds up.</p>
+      </div>
+    </div></div>
+
+    <p class="calc-intro" style="margin: 0 0 14px;">Before your own data lands, here's how usage typically segments. <strong>Treat these as placeholders to overwrite with your observed medians.</strong></p>
+
+    <div class="persona-grid">
+      <div class="persona">
+        <div class="persona-head"><h4>🙂 Light user</h4><span class="credits">~500 credits / month</span></div>
+        <p>Asks Copilot a quick question now and then. Mostly uses free autocomplete. <em>Example: PMs, designers, occasional coders.</em></p>
+      </div>
+      <div class="persona">
+        <div class="persona-head"><h4>😊 Regular developer</h4><span class="credits">~2,000 credits / month</span></div>
+        <p>Uses Copilot Chat every day. Occasionally lets Copilot write small features. <em>Example: most full-time developers.</em></p>
+      </div>
+      <div class="persona">
+        <div class="persona-head"><h4>🤩 Power user</h4><span class="credits">~8,000 credits / month</span></div>
+        <p>Runs Copilot's agent on big multi-file tasks daily. Uses the most powerful AI models. <em>Example: senior devs doing heavy refactoring.</em></p>
+      </div>
+    </div>
+
+    <!-- WHERE DO THESE NUMBERS COME FROM -->
+    <details class="math-box">
+      <summary>Where do these numbers come from? <span class="hint">(click to expand)</span></summary>
+      <div class="math-body">
+        <p>These are illustrative estimates based on typical token usage per interaction. Roughly:</p>
+        <table>
+          <thead>
+            <tr><th>Persona</th><th>What they do in a day</th><th>Monthly total (~20 working days)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>🙂 Light user</strong></td>
+              <td>A handful of chat questions a day — mostly on lightweight models, sometimes a bigger one<br><span class="muted">(~25 credits / day)</span></td>
+              <td>25 × 20 = <strong>~500 credits</strong></td>
+            </tr>
+            <tr>
+              <td><strong>😊 Regular dev</strong></td>
+              <td>~20 chat questions + 1 small agent task<br><span class="muted">(~100 credits / day)</span></td>
+              <td>100 × 20 = <strong>~2,000 credits</strong></td>
+            </tr>
+            <tr>
+              <td><strong>🤩 Power user</strong></td>
+              <td>~10 agent sessions on powerful models<br><span class="muted">(~400 credits / day)</span></td>
+              <td>400 × 20 = <strong>~8,000 credits</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="footnote"><strong>Reality check:</strong> One agent session on a powerful model (e.g. Claude Sonnet 4.5) typically costs <strong>~30 credits</strong>. A quick chat on a lightweight model (e.g. GPT-5 mini) costs <strong>less than 1 credit</strong>. The numbers above just multiply those out across a normal working month.</p>
+        <p class="footnote muted">Your actual usage will vary. That's exactly why <strong>this step — calibrating against a real pilot</strong> matters: it replaces these estimates with your own observed medians.</p>
+      </div>
+    </details>
+
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h3>Collapse to the 3–5 archetypes that drive ~80%</h3>
+    </div>
+    <div class="card"><div class="card-body">
+      <p><strong>Don't fill a sparse grid.</strong> A handful of task archetypes drive roughly <strong>80% of consumption</strong>. Estimate those few well and let the long tail average out. Carry each one with both a <strong>P50 (typical)</strong> and a <strong>P90 (heavy)</strong> token figure, so you capture the spread instead of a single misleading point estimate.</p>
+      <table>
+        <thead>
+          <tr><th>Task archetype</th><th>P50 tokens / task</th><th>P90 tokens / task</th><th>Main driver</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Large refactor via coding agent</strong></td><td><span class="pill med">~250K</span></td><td><span class="pill high">~1.5M</span></td><td>Wide context, many turns &amp; tool calls</td></tr>
+          <tr><td><strong>Routine IDE enhancement</strong></td><td><span class="pill low">~40K</span></td><td><span class="pill med">~180K</span></td><td>Focused change, few turns</td></tr>
+          <tr><td><strong>PR review</strong></td><td><span class="pill low">~30K</span></td><td><span class="pill med">~120K</span></td><td>Diff-sized context, one pass</td></tr>
+          <tr><td><strong>Chat Q&amp;A / quick fix</strong></td><td><span class="pill free">~5K</span></td><td><span class="pill low">~25K</span></td><td>Small prompt, short output</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:8px; font-size:13px; color:var(--ink-3);"><em>Illustrative spreads — replace each P50 / P90 with the percentiles you observe in your pilot (Step 2).</em></p>
+      <p style="margin-top:18px;">The token spread tracks the underlying feature. Use this intensity map to sanity-check which archetypes will land at the high end:</p>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Credit intensity</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Code completions &amp; next edit</td><td><span class="pill free">Free</span></td><td>Not billed in credits — unlimited</td></tr>
+          <tr><td>Chat (lightweight models)</td><td><span class="pill low">Low</span></td><td>Short prompts, small outputs</td></tr>
+          <tr><td>Chat (frontier models)</td><td><span class="pill med">Medium</span></td><td>Larger context, expensive output tokens</td></tr>
+          <tr><td>Copilot CLI</td><td><span class="pill med">Medium</span></td><td>Multi-turn, tool calls</td></tr>
+          <tr><td>Coding agent (cloud agent)</td><td><span class="pill high">High</span></td><td>Long sessions, many files, many tool calls</td></tr>
+          <tr><td>Copilot Spaces</td><td><span class="pill med">Med–High</span></td><td>Large persistent context windows</td></tr>
+          <tr><td>Spark</td><td><span class="pill high">High</span></td><td>Generative app workflows</td></tr>
+          <tr><td>Copilot code review</td><td><span class="pill med">Med + Actions</span></td><td>Auto-selected model + GitHub Actions minutes</td></tr>
+        </tbody>
+      </table>
+    </div></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h3>Multiply through inflators, divide by deflators</h3>
+    </div>
+    <div class="card"><div class="card-body">
+      <p>Your calibrated per-task tokens are a clean-room number — real bills are bigger and lumpier. Take the archetype tokens from Step 3 and run them through the adjustments below, then <strong>budget on the high (P90) scenario, not the mean.</strong></p>
+
+      <div class="calc-section-label">Inflators — multiply up</div>
+      <ul class="checklist">
+        <li><strong>Retries &amp; abandoned runs (+20–40%).</strong> Dead ends, re-prompts, and runs nobody keeps still burn tokens. Add a flat uplift on top of the base estimate.</li>
+        <li><strong>Month-over-month ramp (× growth).</strong> Adoption isn't a flat line — apply a ramp multiplier as more people lean in, instead of assuming month 1 equals month 6.</li>
+        <li><strong>Model mix (× blended rate).</strong> A frontier-heavy mix costs multiples of a lightweight one. Weight by the share of tasks each model actually handles.</li>
+      </ul>
+
+      <div class="calc-section-label" style="margin-top:18px;">Deflators — divide down</div>
+      <ul class="checklist">
+        <li><strong>Prompt caching (− cache savings).</strong> Repeated context — system prompts, pinned files, shared Spaces — is billed at a reduced cached rate. Subtract it instead of paying full freight every turn.</li>
+        <li><strong>Auto / lightweight routing (− rate).</strong> Routing simple work to cheaper models pulls the blended rate down further.</li>
+      </ul>
+
+      <div class="callout">
+        <span class="icon">★</span>
+        <p><strong>Model mix is the biggest swing — and it proves the per-task model.</strong> Re-price the same task by swapping the model: one agent session at ~50K in / 10K out costs <strong>~30 credits on Sonnet 4.5</strong> but only <strong>~3 credits on a lightweight model</strong> — roughly 10× cheaper, with no change to the token model itself.</p>
+      </div>
+
+      <div class="example">
+        <strong>P90 budget for one heavy archetype:</strong><br>
+        250K base × 1.3 retries × 1.4 ramp × blended-rate − cache <span class="out">budget on this, not the P50</span>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h3>Output a low / expected / high range, reconcile weekly</h3>
+      <span class="sub">treat it as a living forecast</span>
+    </div>
+    <div class="card"><div class="card-body">
+      <p>Don't ship a single number — ship a <strong>range</strong>, name the lever that moves it most, and correct it against actuals <strong>every week</strong> until it converges.</p>
+      <ul class="checklist">
+        <li><strong>Low / expected / high.</strong> Build the low end from P50 archetypes, the high end from P90 plus the full inflators, and the expected case from your real archetype mix.</li>
+        <li><strong>Flag the single biggest lever.</strong> It's almost always <strong>heavy-user count × tasks per day</strong> — a few power users running many agent tasks dominate the total. Call it out explicitly so stakeholders know what to watch.</li>
+        <li><strong>Reconcile weekly.</strong> Each week, compare forecast vs. actual in the usage dashboard, then nudge your archetype medians and mix. It's a living forecast, not a one-shot estimate.</li>
+        <li><strong>Convert to a pool.</strong> Take expected tokens/user → credits, multiply by licenses, and net against the included allowance to land the pool size and any top-up.</li>
+      </ul>
+
+      <div class="budget-example">
+        <h4>Let's try it: setting a budget for a 50-person pilot</h4>
+        <p class="lede">Imagine your team is on Copilot Business. Here's how to pick a sensible budget in 4 simple steps.</p>
+
+        <div class="step-row">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Add up the free credits everyone already gets.</strong>
+            <p>Each Business user gets <strong>1,900 free credits</strong> every month. They all share one pool.</p>
+            <div class="eq">50 users × 1,900 credits = <strong>95,000 free credits</strong></div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Add a safety buffer.</strong>
+            <p>A pilot is for experimenting, so give the team some extra room on top of the free pool. A good starting point is <strong>50% more</strong> — meaning half-again as many credits as the free pool.</p>
+            <div class="eq">95,000 × 50% = <strong>47,500 extra credits</strong></div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Turn those extra credits into dollars.</strong>
+            <p>Each credit costs <strong>1 cent ($0.01)</strong>. So:</p>
+            <div class="eq">47,500 × $0.01 = <strong>$475 budget</strong></div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>You're done.</strong>
+            <p>The team can use up to <strong>142,500 credits</strong> in total (95,000 free + 47,500 paid) before the budget stops them. If they stay inside the free 95,000, <strong>you're never charged the $475</strong>.</p>
+          </div>
+        </div>
+
+        <p class="why"><strong>Why 50%?</strong> It's just a safe starting point. Big enough that no one gets blocked while testing things, small enough that the bill can't run away. Use more if the pilot is very exploratory, less if you want tight control.</p>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- GUARDRAILS (supporting) -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">⚖</div>
+      <h3>Apply guardrails with budgets</h3>
+    </div>
+    <div class="card"><div class="card-body">
+      <p>Budgets can be set at <strong>four levels</strong> to keep spend predictable:</p>
+      <table>
+        <thead><tr><th>Level</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Enterprise</strong></td><td>Absolute cap across all orgs, repos, and cost centers</td></tr>
+          <tr><td><strong>Organization</strong></td><td>Per-BU or per-product team caps</td></tr>
+          <tr><td><strong>Cost center</strong></td><td>Chargeback / showback to internal teams</td></tr>
+          <tr><td><strong>User</strong></td><td>Cap individual power users — $0 means no access at all</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 18px;"><strong>Common patterns:</strong></p>
+      <ul class="checklist">
+        <li><strong>Conservative —</strong> disallow overage; rely solely on the included pool.</li>
+        <li><strong>Balanced —</strong> allow overage with an enterprise budget set 20–30% above included.</li>
+        <li><strong>Power-user friendly —</strong> high enterprise budget + tight per-user caps on outliers.</li>
+      </ul>
+    </div></div>
+  </section>
+
+  <!-- COACHING (supporting) -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">✦</div>
+      <h3>Coach users on cost-efficient behavior</h3>
+    </div>
+    <div class="card"><div class="card-body">
+      <p>Sizing isn't only math — it's also habits. Encourage developers to:</p>
+      <ul class="checklist">
+        <li><strong>Use Auto model selection.</strong> Let Copilot pick the right model for each request — it routes simple Q&amp;A to lightweight models and only reaches for frontier models when the task genuinely needs them, keeping costs in check without you having to think about it.</li>
+        <li><strong>Trim context.</strong> Close irrelevant files; curate Spaces deliberately.</li>
+        <li><strong>Prefer Chat over Agent</strong> for narrow questions — agent mode is far more credit-intensive.</li>
+        <li><strong>Start a fresh chat for new topics.</strong> Long-running conversations carry their full history into every request, which grows the credit cost. When you switch tasks, open a new chat instead of piling onto the old one.</li>
+      </ul>
+    </div></div>
+  </section>
+
+  <!-- INTERACTIVE ESTIMATOR (supporting) -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">🧮</div>
+      <h3>Estimate your team's monthly AI credits</h3>
+      <span class="sub">interactive</span>
+    </div>
+    <div class="card"><div class="card-body">
+      <p class="calc-intro">Tell us your team's composition and roughly how many interactions each persona has per day — we'll work out the AI credits and what you'll need to top up beyond the Copilot Business included allowance. Aligned with GitHub's <a href="https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-organizations-and-enterprises" target="_blank" rel="noopener" style="color:var(--accent);border-bottom:1px dotted var(--accent);text-decoration:none;">usage-based billing model</a> launching <strong>June 1, 2026</strong>.</p>
+
+      <div class="calc-section-label">Team composition</div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="calc-jr"># Junior developers</label>
+          <input type="number" id="calc-jr" min="0" value="2" />
+          <span class="hint">Learning the codebase, lots of chat Q&amp;A</span>
+        </div>
+        <div class="calc-field">
+          <label for="calc-mid"># Mid-level developers</label>
+          <input type="number" id="calc-mid" min="0" value="3" />
+          <span class="hint">Mix of chat &amp; some agent mode</span>
+        </div>
+        <div class="calc-field">
+          <label for="calc-sr"># Senior developers</label>
+          <input type="number" id="calc-sr" min="0" value="5" />
+          <span class="hint">Heavy agent mode, complex refactors</span>
+        </div>
+      </div>
+
+      <div class="calc-section-label">Chat questions per day (per user)</div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="calc-jr-chats">Junior</label>
+          <input type="number" id="calc-jr-chats" min="0" value="15" />
+        </div>
+        <div class="calc-field">
+          <label for="calc-mid-chats">Mid-level</label>
+          <input type="number" id="calc-mid-chats" min="0" value="10" />
+        </div>
+        <div class="calc-field">
+          <label for="calc-sr-chats">Senior</label>
+          <input type="number" id="calc-sr-chats" min="0" value="8" />
+        </div>
+      </div>
+
+      <div class="calc-section-label">Agent runs per day (per user)</div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="calc-jr-agents">Junior</label>
+          <input type="number" id="calc-jr-agents" min="0" value="1" />
+        </div>
+        <div class="calc-field">
+          <label for="calc-mid-agents">Mid-level</label>
+          <input type="number" id="calc-mid-agents" min="0" value="2" />
+        </div>
+        <div class="calc-field">
+          <label for="calc-sr-agents">Senior</label>
+          <input type="number" id="calc-sr-agents" min="0" value="4" />
+        </div>
+      </div>
+
+      <div class="calc-section-label">Plan, pricing &amp; assumptions</div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="calc-days">Working days / month</label>
+          <input type="number" id="calc-days" min="1" max="31" value="20" />
+          <span class="hint">Typical: 20</span>
+        </div>
+        <div class="calc-field calc-field--readonly">
+          <label>$ per AI credit</label>
+          <div class="calc-readonly">$0.01 <small>USD</small></div>
+          <span class="hint">Standard rate per GitHub</span>
+        </div>
+        <div class="calc-field calc-field--readonly">
+          <label>Included (Copilot Business)</label>
+          <div class="calc-readonly">1,900 <small>AI credits / user / month</small></div>
+          <span class="hint">Pool: <strong id="out-pool">—</strong> shared across users</span>
+        </div>
+      </div>
+      <p class="calc-assumption-note"><strong>Baseline assumption:</strong> ~<strong>3 credits</strong> per chat question and ~<strong>80 credits</strong> per agent run (Auto model selection, average task complexity).</p>
+      <details class="calc-rationale">
+        <summary>How we arrived at these numbers</summary>
+        <div class="calc-rationale-body">
+          <p>Exact per-credit token conversions vary by model and aren't fixed numbers, so the figures below are working estimates derived from public model pricing patterns and typical request shapes. Expect them to shift as Auto routing and model mixes evolve — treat them as a starting point, not a contract.</p>
+          <div class="calc-rationale-grid">
+            <div>
+              <h5>~3 credits per chat question</h5>
+              <ul>
+                <li><strong>Shape:</strong> small prompt + a few files of context → roughly <strong>3–8K input tokens, ~500 output tokens</strong>.</li>
+                <li><strong>Routing:</strong> Auto sends most chats to lightweight models; only complex questions reach frontier.</li>
+                <li><strong>Blended cost:</strong> ≈ <strong>$0.02–$0.04</strong> per chat → <strong>2–4 credits</strong> at $0.01/credit. We use 3 as a middle estimate.</li>
+              </ul>
+            </div>
+            <div>
+              <h5>~80 credits per agent run</h5>
+              <ul>
+                <li><strong>Shape:</strong> multi-step — typically <strong>5–15 LLM turns</strong>, with context growing to <strong>20–80K tokens per turn</strong>, plus tool calls.</li>
+                <li><strong>Volume:</strong> a single run often consumes <strong>100K–400K total tokens</strong>, frequently on frontier models.</li>
+                <li><strong>Blended cost:</strong> ≈ <strong>$0.50–$1.50</strong> per run → <strong>50–150 credits</strong>. We default to <strong>80</strong> — slightly below the midpoint, reflecting that most runs finish quickly while a few long frontier-model runs pull the average up.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="calc-rationale-foot">A short, focused chat can easily be &lt;1 credit; a long, frontier-model agent run on a large codebase can exceed 200. <strong>Always confirm with a 1–2 week instrumented pilot</strong> (Step 2) — that real usage data is far more reliable than any pre-launch estimate.</p>
+        </div>
+      </details>
+
+      <div class="calc-result">
+        <h4>Your monthly estimate</h4>
+        <div class="calc-result-grid">
+          <div class="calc-out">
+            <span class="lbl">Total demand</span>
+            <span class="val" id="out-demand">—<small>credits</small></span>
+            <span class="calc-formula" id="out-demand-formula"></span>
+          </div>
+          <div class="calc-out">
+            <span class="lbl">AI credits to purchase</span>
+            <span class="val" id="out-overage">—<small>credits</small></span>
+            <span class="calc-formula" id="out-overage-formula"></span>
+          </div>
+          <div class="calc-out">
+            <span class="lbl">Approx. monthly cost</span>
+            <span class="val" id="out-cost">—</span>
+            <span class="calc-formula" id="out-cost-formula"></span>
+          </div>
+        </div>
+        <div class="calc-verdict" id="out-verdict">Enter your team to see the estimate.</div>
+      </div>
+
+      <div class="calc-disclaimer">
+        <strong>⚠ Disclaimer:</strong> This is an illustrative example for reference only. Per the official <a href="https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-organizations-and-enterprises" target="_blank" rel="noopener" style="color:var(--amber);text-decoration:underline;">GitHub docs</a>, actual AI-credit consumption is token-based and depends on the model used, agent vs. chat mix, codebase size, and individual habits. Code completions and next-edit suggestions are <em>not</em> billed. Always validate with a real 1–2 week instrumented pilot (see Step 2) before committing to a budget.
+      </div>
+    </div></div>
+  </section>
+
+  <!-- TLDR -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">∑</div>
+      <h3>TL;DR for the customer</h3>
+    </div>
+    <div class="card"><div class="card-body">
+      <ul class="checklist">
+        <li><strong>1 · Anchor on tokens / task</strong> — (context × turns) + output + overhead; price it last so you can re-model by swapping models.</li>
+        <li><strong>2 · Calibrate on a 1–2 week pilot</strong> — pull real per-task tokens from admin telemetry and use observed medians, not assumptions.</li>
+        <li><strong>3 · Collapse to 3–5 archetypes</strong> — the ones driving ~80%, each carried as a P50 and a P90.</li>
+        <li><strong>4 · Inflate, then deflate</strong> — +20–40% retries, a ramp multiplier, and model mix; subtract prompt-cache; budget on P90.</li>
+        <li><strong>5 · Ship a low / expected / high range</strong> — flag the biggest lever (heavy users × tasks / day) and reconcile weekly.</li>
+      </ul>
+    </div></div>
+  </section>
+
+  <footer>
+    <div class="label">Official references</div>
+    <div class="links">
+      <a href="https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-organizations-and-enterprises" target="_blank" rel="noopener">Usage-based billing for orgs &amp; enterprises</a>
+      <a href="https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing" target="_blank" rel="noopener">Models &amp; pricing</a>
+      <a href="https://docs.github.com/en/copilot/how-tos/manage-and-track-spending/prepare-for-usage-based-billing" target="_blank" rel="noopener">Prepare for usage-based billing</a>
+      <a href="https://docs.github.com/en/billing/how-tos/set-up-budgets" target="_blank" rel="noopener">Set up budgets</a>
+    </div>
+  </footer>
+
+</div>
+<script>
+(function () {
+  const INCLUDED_PER_USER = 1900; // Copilot Business standard included AI credits per user per month (per GitHub docs)
+  const PRICE_PER_CREDIT = 0.01;  // $ per AI credit
+  const CHAT_COST = 3;            // baseline credits per chat question
+  const AGENT_COST = 80;          // baseline credits per agent run
+  const ids = [
+    'calc-jr','calc-mid','calc-sr',
+    'calc-jr-chats','calc-mid-chats','calc-sr-chats',
+    'calc-jr-agents','calc-mid-agents','calc-sr-agents',
+    'calc-days'
+  ];
+  const get = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const fmtUsd = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+  function recalc() {
+    const jr = get('calc-jr'), mid = get('calc-mid'), sr = get('calc-sr');
+    const jrC = get('calc-jr-chats'), midC = get('calc-mid-chats'), srC = get('calc-sr-chats');
+    const jrA = get('calc-jr-agents'), midA = get('calc-mid-agents'), srA = get('calc-sr-agents');
+    const days = get('calc-days');
+    const users = jr + mid + sr;
+
+    // Credits per user per day, by persona
+    const jrPerDay = jrC * CHAT_COST + jrA * AGENT_COST;
+    const midPerDay = midC * CHAT_COST + midA * AGENT_COST;
+    const srPerDay = srC * CHAT_COST + srA * AGENT_COST;
+
+    const demand = (jr * jrPerDay + mid * midPerDay + sr * srPerDay) * days;
+    const included = users * INCLUDED_PER_USER;
+    const overage = Math.max(0, demand - included);
+    const overageCost = overage * PRICE_PER_CREDIT;
+
+    document.getElementById('out-demand').innerHTML = fmt(demand) + '<small>credits</small>';
+    document.getElementById('out-overage').innerHTML = fmt(overage) + '<small>credits</small>';
+    document.getElementById('out-cost').innerHTML = overage === 0 ? '<span style="opacity:0.7">$0</span>' : fmtUsd(overageCost);
+    document.getElementById('out-pool').innerHTML = users === 0 ? '—' : fmt(included) + ' credits';
+
+    document.getElementById('out-demand-formula').innerHTML =
+      users === 0 ? '' :
+      `Per user/day: Jr <b>${fmt(jrPerDay)}</b> · Mid <b>${fmt(midPerDay)}</b> · Sr <b>${fmt(srPerDay)}</b><br>(${jr}×${fmt(jrPerDay)} + ${mid}×${fmt(midPerDay)} + ${sr}×${fmt(srPerDay)}) × ${days} days = <b>${fmt(demand)}</b>`;
+    document.getElementById('out-overage-formula').innerHTML =
+      users === 0 ? '' :
+      `${fmt(demand)} − ${fmt(included)} included = <b>${fmt(overage)}</b>`;
+    document.getElementById('out-cost-formula').innerHTML =
+      users === 0 || overage === 0 ? '' :
+      `${fmt(overage)} × $${PRICE_PER_CREDIT.toFixed(2)} = <b>${fmtUsd(overageCost)}</b>`;
+
+    const verdict = document.getElementById('out-verdict');
+    if (users === 0) {
+      verdict.innerHTML = 'Enter your team to see the estimate.';
+    } else if (overage === 0) {
+      const headroom = included - demand;
+      verdict.innerHTML = `Your team of <strong>${users}</strong> fits inside the Copilot Business included pool (${fmt(included)} AI credits) — about <strong>${fmt(headroom)}</strong> credits of headroom. No top-up needed.`;
+    } else {
+      verdict.innerHTML = `Your team of <strong>${users}</strong> needs about <strong>${fmt(overage)}</strong> AI credits/month beyond the included ${fmt(included)} (≈ <strong>${fmtUsd(overageCost)}</strong>). Add ~20% buffer when setting your Enterprise Spending Limit.`;
+    }
+  }
+
+  ids.forEach(id => document.getElementById(id).addEventListener('input', recalc));
+  recalc();
+})();
+</script>
+</body>
+</html>

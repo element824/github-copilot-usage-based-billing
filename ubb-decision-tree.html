@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Copilot · Budget Decision Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="app-insights.js" defer></script>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-2: #faf8f3;
+    --surface-3: #f0ede5;
+    --border: #e3ded3;
+    --border-strong: #c9c2b3;
+    --ink: #1a1f2c;
+    --ink-2: #4a5260;
+    --ink-3: #7a8290;
+    --accent: #2a4ba0;
+    --accent-bg: #e8eef9;
+    --green: #137a4a;
+    --green-bg: #d9efe2;
+    --amber: #a35f00;
+    --amber-bg: #fbecd2;
+    --red: #b3261e;
+    --red-bg: #fadcd9;
+    --purple: #5b3aa6;
+    --purple-bg: #ebe4f6;
+    --teal: #0e7c86;
+    --teal-bg: #d4f0f2;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+
+    --shadow-sm: 0 1px 2px rgba(26,31,44,0.04);
+    --shadow-md: 0 4px 16px -4px rgba(26,31,44,0.10);
+    --shadow-lg: 0 8px 32px -8px rgba(26,31,44,0.14);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(42,75,160,0.03) 0, transparent 50%),
+      radial-gradient(circle at 85% 75%, rgba(163,95,0,0.025) 0, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .app {
+    position: relative; z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 28px 48px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    flex-wrap: wrap; gap: 8px;
+  }
+  header .brand { display: flex; align-items: baseline; gap: 14px; }
+  header .home-btn {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+    color: var(--ink-3); text-decoration: none;
+    padding: 4px 10px; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    transition: all 0.15s;
+  }
+  header .home-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); }
+  header .mark {
+    font-family: var(--font-mono);
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-family: var(--font-display);
+    font-weight: 500; font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  header h1 em { font-style: italic; font-weight: 400; color: var(--ink-2); }
+  header .subtitle {
+    font-size: 13px; color: var(--ink-3);
+    font-family: var(--font-body);
+  }
+
+  /* PROMPT */
+  .prompt {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .prompt h2 {
+    font-family: var(--font-display);
+    font-size: 20px; font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .prompt p {
+    font-size: 13px; color: var(--ink-3);
+  }
+
+  /* SYMPTOM CARDS */
+  .symptoms {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .symptom-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .symptom-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--border-strong);
+    transition: background 0.2s;
+  }
+  .symptom-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .symptom-card.active {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md), 0 0 0 2px rgba(42,75,160,0.08);
+  }
+  .symptom-card.active::before { background: var(--accent); }
+
+  .symptom-card .card-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .symptom-card .card-icon.red    { background: var(--red-bg); }
+  .symptom-card .card-icon.amber  { background: var(--amber-bg); }
+  .symptom-card .card-icon.purple { background: var(--purple-bg); }
+  .symptom-card .card-icon.teal   { background: var(--teal-bg); }
+  .symptom-card .card-icon.green  { background: var(--green-bg); }
+
+  .symptom-card h3 {
+    font-size: 13px; font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .symptom-card .card-desc {
+    font-size: 11.5px; color: var(--ink-3);
+    line-height: 1.4;
+  }
+
+  /* RESULT PANEL */
+  .result-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .result-panel.hidden {
+    opacity: 0; transform: translateY(8px);
+    pointer-events: none;
+  }
+
+  .result-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .result-header h3 {
+    font-family: var(--font-mono);
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+  }
+  .result-header .replay-btn {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 4px 10px;
+    color: var(--ink-2);
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    transition: all 0.15s;
+  }
+  .result-header .replay-btn:hover { background: var(--surface-2); color: var(--ink); }
+
+  /* FLOW CANVAS */
+  .flow-canvas {
+    padding: 20px 24px;
+    min-height: 140px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flow-canvas svg {
+    width: 100%; max-width: 950px; height: 150px;
+    display: block;
+    overflow: visible;
+  }
+
+  /* DO/DON'T */
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+  .action-box {
+    padding: 16px 22px;
+  }
+  .action-box:first-child {
+    border-right: 1px solid var(--border);
+  }
+  .action-box .action-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+  .action-box.do .action-label {
+    background: var(--green-bg); color: var(--green);
+  }
+  .action-box.dont .action-label {
+    background: var(--red-bg); color: var(--red);
+  }
+  .action-box h4 {
+    font-size: 14px; font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .action-box p {
+    font-size: 12.5px; color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .action-box code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--surface-3);
+    padding: 2px 5px;
+    border-radius: 3px;
+  }
+
+  /* WHY SECTION */
+  .why-section {
+    border-top: 1px solid var(--border);
+    padding: 0;
+  }
+  .why-toggle {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%;
+    padding: 12px 22px;
+    background: var(--surface-2);
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-align: left;
+    transition: background 0.15s;
+  }
+  .why-toggle:hover { background: var(--surface-3); }
+  .why-toggle .chevron {
+    transition: transform 0.2s;
+    font-size: 10px;
+  }
+  .why-toggle.open .chevron { transform: rotate(90deg); }
+  .why-content {
+    display: none;
+    padding: 14px 22px 18px;
+    background: var(--surface-2);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    border-top: 1px solid var(--border);
+  }
+  .why-content.open { display: block; }
+  .why-content strong { color: var(--ink); font-weight: 600; }
+
+  /* SVG FLOW STYLES */
+  .mini-node rect, .mini-node polygon {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+    transition: fill 0.4s, stroke 0.4s;
+  }
+  .mini-node text {
+    font-family: var(--font-body);
+    font-size: 11px; font-weight: 500;
+    fill: var(--ink);
+    pointer-events: none;
+  }
+  .mini-node text.sub {
+    font-size: 9px;
+    font-family: var(--font-mono);
+    fill: var(--ink-3);
+    font-weight: 400;
+  }
+  .mini-node.active rect, .mini-node.active polygon {
+    stroke-width: 2.2;
+  }
+  .mini-node.active.green rect  { fill: var(--green-bg); stroke: var(--green); }
+  .mini-node.active.red rect    { fill: var(--red-bg); stroke: var(--red); }
+  .mini-node.active.amber rect  { fill: var(--amber-bg); stroke: var(--amber); }
+  .mini-node.active.blue rect   { fill: var(--accent-bg); stroke: var(--accent); }
+  .mini-node.active.green polygon  { fill: var(--green-bg); stroke: var(--green); }
+  .mini-node.active.red polygon    { fill: var(--red-bg); stroke: var(--red); }
+  .mini-node.active.amber polygon  { fill: var(--amber-bg); stroke: var(--amber); }
+  .mini-node.active.blue polygon   { fill: var(--accent-bg); stroke: var(--accent); }
+
+  .mini-edge {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1.3;
+    transition: stroke 0.3s, stroke-width 0.3s;
+  }
+  .mini-edge.active { stroke-width: 2.2; }
+  .mini-edge.active.green { stroke: var(--green); }
+  .mini-edge.active.red   { stroke: var(--red); }
+  .mini-edge.active.amber { stroke: var(--amber); }
+  .mini-edge.active.blue  { stroke: var(--accent); }
+
+  .mini-edge-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--ink-3);
+    font-weight: 500;
+  }
+
+  .mini-packet {
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  @keyframes ping {
+    0% { transform: scale(0.7); opacity: 0.8; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  .mini-ping {
+    fill: none; stroke-width: 2;
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: ping 1.4s ease-out infinite;
+    pointer-events: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 800px) {
+    .symptoms { grid-template-columns: repeat(2, 1fr); }
+    .actions-row { grid-template-columns: 1fr; }
+    .action-box:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+  @media (max-width: 500px) {
+    .symptoms { grid-template-columns: 1fr; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <a href="index.html" class="home-btn" title="Back to toolkit">← Home</a>
+      <span class="mark">DECISION TREE</span>
+      <h1>GitHub Copilot <em>· what setting do I change?</em></h1>
+    </div>
+    <span class="subtitle">Pick your symptom → get the fix</span>
+  </header>
+
+  <div class="prompt">
+    <h2>What's happening?</h2>
+    <p>Select the symptom that matches your situation</p>
+  </div>
+
+  <div class="symptoms">
+    <div class="symptom-card" data-id="blocked_mid_month">
+      <div class="card-icon red">🚫</div>
+      <h3>Users blocked mid-month</h3>
+      <div class="card-desc">Developers can't use Copilot before the billing cycle ends</div>
+    </div>
+    <div class="symptom-card" data-id="unexpected_charges">
+      <div class="card-icon amber">💸</div>
+      <h3>Unexpected metered charges</h3>
+      <div class="card-desc">Bill is higher than expected with charges beyond seat fees</div>
+    </div>
+    <div class="symptom-card" data-id="pool_drain">
+      <div class="card-icon purple">⚡</div>
+      <h3>One user/team draining the pool</h3>
+      <div class="card-desc">A power user or agent consumed most of the shared pool</div>
+    </div>
+    <div class="symptom-card" data-id="bill_exceeded">
+      <div class="card-icon red">📈</div>
+      <h3>Bill exceeded budget</h3>
+      <div class="card-desc">Charges went past the Enterprise Level Budget you thought was capped</div>
+    </div>
+    <div class="symptom-card" data-id="power_user">
+      <div class="card-icon teal">🔋</div>
+      <h3>Power user needs more capacity</h3>
+      <div class="card-desc">A developer keeps hitting their cap and needs more room</div>
+    </div>
+  </div>
+
+  <div class="result-panel hidden" id="result-panel">
+    <div class="result-header">
+      <h3 id="result-title">Diagnosis</h3>
+      <button class="replay-btn" id="replay-btn">▶ replay</button>
+    </div>
+
+    <div class="flow-canvas" id="flow-canvas">
+      <!-- SVG injected dynamically -->
+    </div>
+
+    <div class="actions-row">
+      <div class="action-box do">
+        <div class="action-label">✓ Do this</div>
+        <h4 id="do-title">—</h4>
+        <p id="do-detail">—</p>
+      </div>
+      <div class="action-box dont">
+        <div class="action-label">✕ Not this</div>
+        <h4 id="dont-title">—</h4>
+        <p id="dont-detail">—</p>
+      </div>
+    </div>
+
+    <div class="why-section">
+      <button class="why-toggle" id="why-toggle">
+        <span class="chevron">▶</span> Why? Deeper explanation
+      </button>
+      <div class="why-content" id="why-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DECISION DATA =====
+const DECISIONS = {
+  blocked_mid_month: {
+    title: 'Users blocked mid-month → Raise the User Level Budget',
+    nodes: [
+      { id: 'symptom', x: 20, label: 'Users blocked', sub: 'mid-month', color: 'red' },
+      { id: 'check', x: 220, label: 'User Level', sub: 'Budget cap?', color: 'blue', diamond: true },
+      { id: 'fix', x: 440, label: 'Raise ULB', sub: 'or individual budget', color: 'green' },
+      { id: 'result', x: 640, label: 'Users resume', sub: 'immediately', color: 'green' }
+    ],
+    edges: [
+      { from: 'symptom', to: 'check', label: 'check' },
+      { from: 'check', to: 'fix', label: 'limit reached' },
+      { from: 'fix', to: 'result', label: '' }
+    ],
+    color: 'green',
+    doTitle: 'Raise the User Level Budget (default or individual)',
+    doDetail: 'Increase the universal-default per-user cap, or create an individual User Level Budget for specific users who need more headroom. A higher budget does not add spend—it only raises the ceiling on the same shared pool.',
+    dontTitle: 'Raise the Enterprise Level Budget',
+    dontDetail: 'The Enterprise Level Budget is a separate ceiling. If only one user is blocked, the binding constraint is their User Level Budget — raising the enterprise cap does nothing for them.',
+    why: 'Every request is checked against <strong>all four</strong> budget levels (User · Cost Center · Org · Enterprise). The most-restrictive one wins. If a single user is blocked while teammates keep working, the User Level Budget is the binding constraint. Raise the universal default, or create an individual budget for confirmed power users based on prior-month usage data. Note: an explicit <code>$0</code> User Level Budget means "no access" for that user — make sure no one was set to $0 by mistake.'
+  },
+  unexpected_charges: {
+    title: 'Unexpected metered charges → Disable "Allow Additional Usage"',
+    nodes: [
+      { id: 'symptom', x: 20, label: 'Surprise charges', sub: 'past the budget', color: 'amber' },
+      { id: 'check', x: 220, label: 'Allow Additional', sub: 'Usage on?', color: 'blue', diamond: true },
+      { id: 'fix', x: 440, label: 'Disable it', sub: 'enterprise toggle', color: 'green' },
+      { id: 'result', x: 640, label: 'Hard stop', sub: 'at the cap', color: 'green' }
+    ],
+    edges: [
+      { from: 'symptom', to: 'check', label: 'investigate' },
+      { from: 'check', to: 'fix', label: 'allowed!' },
+      { from: 'fix', to: 'result', label: '' }
+    ],
+    color: 'green',
+    doTitle: 'Disable "Allow Additional Usage" at the enterprise level',
+    doDetail: 'In enterprise billing settings, turn off <strong>Allow Additional Usage</strong>. This is a single toggle at the root level—it turns every budget cap into a hard stop instead of an advisory notification.',
+    dontTitle: 'Just lower the budget number',
+    dontDetail: 'A lower cap with "Allow Additional Usage" still on is just a notification threshold — metered usage continues past it at $0.01 per AI credit, billed to the enterprise.',
+    why: 'There is a single <strong>Allow Additional Usage</strong> toggle at the enterprise (root) level. When enabled (the more permissive default), reaching any budget cap only sends notifications — usage continues and is billed at $0.01 per AI credit. When disabled, reaching any cap halts billable usage until the next billing cycle. This single toggle is the most common source of surprise bills. Also check if the budget was created mid-cycle: new budgets only count usage from their creation date onward, so the first cycle may exceed expectations even with the toggle off.'
+  },
+  pool_drain: {
+    title: 'Pool drain by one user → Set a User Level Budget',
+    nodes: [
+      { id: 'symptom', x: 20, label: 'Pool drained', sub: 'by 1 user', color: 'red' },
+      { id: 'check', x: 220, label: 'User Level', sub: 'Budget set?', color: 'blue', diamond: true },
+      { id: 'fix', x: 440, label: 'Set ULB', sub: 'per user cap', color: 'green' },
+      { id: 'result', x: 640, label: 'Fair sharing', sub: 'enforced', color: 'green' }
+    ],
+    edges: [
+      { from: 'symptom', to: 'check', label: 'root cause' },
+      { from: 'check', to: 'fix', label: 'not set!' },
+      { from: 'fix', to: 'result', label: '' }
+    ],
+    color: 'green',
+    doTitle: 'Configure a universal-default User Level Budget immediately',
+    doDetail: 'Start with a universal default for everyone. This caps how much of the shared pool any single person can draw, and stops one user from spending an unbounded amount on metered usage if all other gates auto-pass.',
+    dontTitle: 'Rely only on Cost Center / Org / Enterprise budgets for fairness',
+    dontDetail: 'Higher-scope budgets cap a whole team, org, or enterprise — they don\'t enforce fairness <em>between users</em>. One user can still consume a disproportionate share before any of those caps trigger.',
+    why: 'All AI credits from all seats land in one shared enterprise pool, and pool consumption counts toward budget spend. Without a User Level Budget, <strong>nothing stops one developer — or one automated agent — from consuming a disproportionate share in a matter of days</strong>. Cost Center, Org, and Enterprise budgets pause the whole scope when their cap is hit, but they do not divide the pool fairly among users. The User Level Budget is your only per-user fairness control. Set a sensible universal default, then create individual budgets for confirmed power users based on prior-month data.'
+  },
+  bill_exceeded: {
+    title: 'Bill exceeded budget → Disable "Allow Additional Usage" at enterprise level',
+    nodes: [
+      { id: 'symptom', x: 20, label: 'Bill past cap', sub: 'charges grew', color: 'red' },
+      { id: 'check', x: 220, label: 'Allow Additional', sub: 'Usage on?', color: 'blue', diamond: true },
+      { id: 'fix', x: 440, label: 'Block it', sub: '+ audit admins', color: 'amber' },
+      { id: 'result', x: 640, label: 'Protected', sub: 'next cycle', color: 'green' }
+    ],
+    edges: [
+      { from: 'symptom', to: 'check', label: 'audit' },
+      { from: 'check', to: 'fix', label: 'was allowed' },
+      { from: 'fix', to: 'result', label: '' }
+    ],
+    color: 'amber',
+    doTitle: 'Disable "Allow Additional Usage" at the enterprise level',
+    doDetail: 'In enterprise billing settings, turn off <strong>Allow Additional Usage</strong>. This makes every budget cap a hard stop—once a cap is hit, usage halts until the next cycle.',
+    dontTitle: 'Assume the cap number alone protects you',
+    dontDetail: 'A budget of $500 means nothing if "Allow Additional Usage" is still on — usage keeps flowing at $0.01 per AI credit past the cap. Also check if another admin changed the setting or removed an Org / Cost Center budget without notice.',
+    why: 'Two things cause bills to exceed budgets: <strong>(1) the enterprise-level "Allow Additional Usage" toggle was left on</strong> — the cap sent notifications but usage and billing continued. <strong>(2) Multi-admin coordination failure</strong> — in enterprises with many admins (common in M&A organisations), one admin changes a policy, another raises a budget, a third deletes a Cost Center cap, all without coordinating. Any enterprise admin can change these without notifying others, and there is no built-in approval workflow. The strictest configured budget wins, so a missing level can surprise you. Audit the full 4-level configuration monthly and designate a single budget coordinator.'
+  },
+  power_user: {
+    title: 'Power user needs more → Raise Individual Budget',
+    nodes: [
+      { id: 'symptom', x: 20, label: 'Few users need', sub: 'more budget', color: 'amber', diamond: true },
+      { id: 'fix', x: 320, label: 'Create individual', sub: 'ULB for them', color: 'green' },
+      { id: 'result', x: 620, label: 'More capacity', sub: 'higher ceiling', color: 'green' }
+    ],
+    edges: [
+      { from: 'symptom', to: 'fix', label: 'verify prior-month data' },
+      { from: 'fix', to: 'result', label: '' }
+    ],
+    color: 'green',
+    doTitle: 'Create an individual User Level Budget for them',
+    doDetail: 'Only if prior-month data shows they consistently hit their cap. Create an individual User Level Budget with a higher ceiling. This does not add spend—it only raises how much of the shared pool they can use.',
+    dontTitle: 'Upgrade their license tier as the fix',
+    dontDetail: 'A higher-tier license can add AI credits to the shared pool for everyone — but it does not raise this user\'s budget cap. They stay blocked at the same number, and the extra spend is wasted on the wrong lever.',
+    why: 'An individual User Level Budget does not give the user private credits — it raises their <strong>ceiling on the same shared pool</strong>. If the user\'s bottleneck is their cap (not pool capacity), the fix is a free configuration change, not a license upgrade. Only raise budgets based on actual prior-month usage data. If a user didn\'t hit their current cap last month, they don\'t need a higher one. Only adjust licenses if pool capacity itself is genuinely running low and the user consistently exhausts their individual budget month after month.'
+  }
+};
+
+// ===== RENDERING =====
+let currentId = null;
+let animFrame = null;
+
+function buildSVG(data) {
+  const w = 950, h = 150;
+  const cy = 75;
+  const nodeW = 140, nodeH = 52, diaW = 150;
+
+  // Remap data x positions to spread across wider canvas
+  const xMap = { 20: 20, 220: 290, 440: 560, 640: 780 };
+  const mappedNodes = data.nodes.map(n => ({ ...n, mx: (xMap[n.x] !== undefined ? xMap[n.x] : n.x) }));
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+
+  // Defs
+  svg += `<defs>
+    <marker id="m-arr" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#9b9485"/>
+    </marker>
+    <marker id="m-arr-green" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#137a4a"/>
+    </marker>
+    <marker id="m-arr-amber" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#a35f00"/>
+    </marker>
+    <radialGradient id="m-packet-grad">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#2a4ba0" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#2a4ba0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>`;
+
+  // Edges (lines only — labels rendered after nodes for correct z-order)
+  const edgeLabels = [];
+  data.edges.forEach((e, i) => {
+    const fromNode = mappedNodes.find(n => n.id === e.from);
+    const toNode = mappedNodes.find(n => n.id === e.to);
+    const x1 = fromNode.mx + (fromNode.diamond ? diaW : nodeW) + 20;
+    const x2 = toNode.mx + 20;
+    const mid = (x1 + x2) / 2;
+    svg += `<path class="mini-edge" id="me-${i}" d="M ${x1} ${cy} L ${x2} ${cy}" marker-end="url(#m-arr)"/>`;
+    if (e.label) {
+      edgeLabels.push({ x: mid, y: cy - 14, text: e.label });
+    }
+  });
+
+  // Nodes
+  mappedNodes.forEach(n => {
+    const nx = n.mx + 20;
+    if (n.diamond) {
+      const dh = diaW * 0.75; // vertical size slightly shorter than horizontal
+      const pts = `${nx + diaW/2},${cy - dh/2} ${nx + diaW},${cy} ${nx + diaW/2},${cy + dh/2} ${nx},${cy}`;
+      svg += `<g class="mini-node" id="mn-${n.id}">
+        <polygon points="${pts}"/>
+        <text x="${nx + diaW/2}" y="${cy - 4}" text-anchor="middle">${n.label}</text>
+        <text x="${nx + diaW/2}" y="${cy + 12}" text-anchor="middle" class="sub">${n.sub}</text>
+      </g>`;
+    } else {
+      svg += `<g class="mini-node" id="mn-${n.id}">
+        <rect x="${nx}" y="${cy - nodeH/2}" width="${nodeW}" height="${nodeH}" rx="6"/>
+        <text x="${nx + nodeW/2}" y="${cy - 4}" text-anchor="middle" font-weight="600">${n.label}</text>
+        <text x="${nx + nodeW/2}" y="${cy + 12}" text-anchor="middle" class="sub">${n.sub}</text>
+      </g>`;
+    }
+  });
+
+  // Edge labels (on top of nodes)
+  edgeLabels.forEach(lbl => {
+    svg += `<text class="mini-edge-label" x="${lbl.x}" y="${lbl.y}" text-anchor="middle">${lbl.text}</text>`;
+  });
+
+  // Packet
+  svg += `<circle class="mini-packet" id="mini-packet" r="6" fill="url(#m-packet-grad)" cx="-50" cy="-50" opacity="0"/>`;
+  svg += `<g id="mini-ping-container"></g>`;
+  svg += `</svg>`;
+  return svg;
+}
+
+function activateFlow(data) {
+  // Activate nodes
+  data.nodes.forEach((n, i) => {
+    const el = document.getElementById(`mn-${n.id}`);
+    if (!el) return;
+    setTimeout(() => {
+      el.classList.add('active', n.color);
+    }, i * 200);
+  });
+
+  // Activate edges
+  data.edges.forEach((e, i) => {
+    const el = document.getElementById(`me-${i}`);
+    if (!el) return;
+    setTimeout(() => {
+      el.classList.add('active', data.color);
+      el.setAttribute('marker-end', `url(#m-arr-${data.color})`);
+    }, (i + 1) * 200);
+  });
+
+  // Animate packet
+  setTimeout(() => animatePacket(data), 100);
+}
+
+function animatePacket(data) {
+  if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+  const packet = document.getElementById('mini-packet');
+  const svg = document.querySelector('.flow-canvas svg');
+  if (!packet || !svg) return;
+
+  const cy = 75;
+  const nodeW = 140, diaW = 120;
+  const xMap = { 20: 20, 220: 290, 440: 560, 640: 780 };
+  const points = data.nodes.map(n => {
+    const mx = xMap[n.x] !== undefined ? xMap[n.x] : n.x;
+    const nx = mx + 20;
+    return { x: nx + (n.diamond ? diaW/2 : nodeW/2), y: cy };
+  });
+
+  const totalDist = points.reduce((sum, p, i) => {
+    if (i === 0) return 0;
+    return sum + Math.abs(p.x - points[i-1].x);
+  }, 0);
+  const duration = 2000;
+  let startTime = null;
+
+  packet.style.opacity = '1';
+
+  function step(timestamp) {
+    if (!startTime) startTime = timestamp;
+    const t = Math.min((timestamp - startTime) / duration, 1);
+    const eased = t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
+    const targetDist = eased * totalDist;
+
+    let traveled = 0;
+    let px = points[0].x, py = points[0].y;
+    for (let i = 1; i < points.length; i++) {
+      const segLen = Math.abs(points[i].x - points[i-1].x);
+      if (traveled + segLen >= targetDist) {
+        const frac = (targetDist - traveled) / segLen;
+        px = points[i-1].x + (points[i].x - points[i-1].x) * frac;
+        py = points[i-1].y + (points[i].y - points[i-1].y) * frac;
+        break;
+      }
+      traveled += segLen;
+      px = points[i].x; py = points[i].y;
+    }
+
+    packet.setAttribute('cx', px);
+    packet.setAttribute('cy', py);
+
+    if (t < 1) {
+      animFrame = requestAnimationFrame(step);
+    } else {
+      // Add ping on final node
+      const last = data.nodes[data.nodes.length - 1];
+      const lastMx = xMap[last.x] !== undefined ? xMap[last.x] : last.x;
+      const lastX = lastMx + 20 + (last.diamond ? diaW/2 : nodeW/2);
+      addPing(lastX, cy, data.color);
+      setTimeout(() => { packet.style.opacity = '0'; }, 800);
+      animFrame = null;
+    }
+  }
+  animFrame = requestAnimationFrame(step);
+}
+
+function addPing(cx, cy, color) {
+  const container = document.getElementById('mini-ping-container');
+  if (!container) return;
+  const colors = { green: '#137a4a', red: '#b3261e', amber: '#a35f00', blue: '#2a4ba0' };
+  const ns = 'http://www.w3.org/2000/svg';
+  const ring = document.createElementNS(ns, 'circle');
+  ring.setAttribute('cx', cx);
+  ring.setAttribute('cy', cy);
+  ring.setAttribute('r', '28');
+  ring.setAttribute('class', 'mini-ping');
+  ring.setAttribute('stroke', colors[color] || colors.blue);
+  container.appendChild(ring);
+}
+
+function showDecision(id) {
+  currentId = id;
+  const d = DECISIONS[id];
+  if (!d) return;
+
+  // Update cards
+  document.querySelectorAll('.symptom-card').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.symptom-card[data-id="${id}"]`).classList.add('active');
+
+  // Show panel
+  const panel = document.getElementById('result-panel');
+  panel.classList.remove('hidden');
+
+  // Title
+  document.getElementById('result-title').textContent = d.title;
+
+  // Build + inject SVG
+  document.getElementById('flow-canvas').innerHTML = buildSVG(d);
+
+  // Activate with delay
+  setTimeout(() => activateFlow(d), 100);
+
+  // Do/Don't
+  document.getElementById('do-title').textContent = d.doTitle;
+  document.getElementById('do-detail').innerHTML = d.doDetail;
+  document.getElementById('dont-title').textContent = d.dontTitle;
+  document.getElementById('dont-detail').innerHTML = d.dontDetail;
+
+  // Why
+  document.getElementById('why-content').innerHTML = d.why;
+  document.getElementById('why-content').classList.remove('open');
+  document.getElementById('why-toggle').classList.remove('open');
+}
+
+// Wire up cards
+document.querySelectorAll('.symptom-card').forEach(card => {
+  card.addEventListener('click', () => showDecision(card.dataset.id));
+});
+
+// Replay
+document.getElementById('replay-btn').addEventListener('click', () => {
+  if (currentId) showDecision(currentId);
+});
+
+// Why toggle
+document.getElementById('why-toggle').addEventListener('click', () => {
+  const toggle = document.getElementById('why-toggle');
+  const content = document.getElementById('why-content');
+  toggle.classList.toggle('open');
+  content.classList.toggle('open');
+});
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  const ids = Object.keys(DECISIONS);
+  if (!currentId) { if (e.key === 'Enter') showDecision(ids[0]); return; }
+  const i = ids.indexOf(currentId);
+  if (e.key === 'ArrowRight') { e.preventDefault(); showDecision(ids[(i + 1) % ids.length]); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); showDecision(ids[(i - 1 + ids.length) % ids.length]); }
+  else if (e.key === ' ' || e.key === 'r') { e.preventDefault(); showDecision(currentId); }
+});
+</script>
+  <div class="ubb-disclaimer" style="max-width:900px;margin:40px auto 24px;padding:16px 20px;border-top:1px solid #e3ded3;font-size:11px;line-height:1.6;color:#4a5160;text-align:center;font-style:italic;">
+    This content has been authored by Microsoft Asia Developer GBB and is based on publicly available GitHub Copilot documentation. It has not been validated across all supported configurations. While the team makes continuous efforts to stay aligned with the latest documentation, users are advised to verify details against official GitHub documentation before making any decisions.
+  </div>
+</body>
+</html>

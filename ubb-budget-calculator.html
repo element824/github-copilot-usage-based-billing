@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Copilot · Budget Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="app-insights.js" defer></script>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-2: #faf8f3;
+    --surface-3: #f0ede5;
+    --border: #e3ded3;
+    --border-strong: #c9c2b3;
+    --ink: #1a1f2c;
+    --ink-2: #4a5260;
+    --ink-3: #7a8290;
+    --accent: #2a4ba0;
+    --accent-bg: #e8eef9;
+    --green: #137a4a;
+    --green-bg: #d9efe2;
+    --amber: #a35f00;
+    --amber-bg: #fbecd2;
+    --red: #b3261e;
+    --red-bg: #fadcd9;
+    --purple: #5b3aa6;
+    --purple-bg: #ebe4f6;
+    --teal: #0e7c86;
+    --teal-bg: #d4f0f2;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+
+    --shadow-sm: 0 1px 2px rgba(26,31,44,0.04);
+    --shadow-md: 0 4px 16px -4px rgba(26,31,44,0.10);
+    --shadow-lg: 0 8px 32px -8px rgba(26,31,44,0.14);
+    --radius: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(42,75,160,0.03) 0, transparent 50%),
+      radial-gradient(circle at 85% 75%, rgba(163,95,0,0.025) 0, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .app {
+    position: relative; z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 28px 48px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    flex-wrap: wrap; gap: 8px;
+  }
+  header .brand { display: flex; align-items: baseline; gap: 14px; }
+  header .home-btn {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    color: var(--ink-2); text-decoration: none;
+    padding: 4px 10px; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    transition: all 0.15s;
+  }
+  header .home-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); }
+  header .mark {
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--ink-2);
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-family: var(--font-display);
+    font-weight: 500; font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  header h1 em { font-style: italic; font-weight: 400; color: var(--ink-2); }
+  header .subtitle {
+    font-size: 13px; color: var(--ink-2);
+    font-family: var(--font-body);
+  }
+
+  /* INTRO SECTION */
+  .intro-section {
+    background: linear-gradient(135deg, var(--accent-bg) 0%, var(--teal-bg) 100%);
+    border: 1px solid rgba(42,75,160,0.15);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .intro-section h2 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .intro-section p {
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .workflow-steps {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .workflow-step {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    position: relative;
+  }
+  .workflow-step::after {
+    content: '→';
+    position: absolute;
+    right: -16px;
+    font-size: 18px;
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+  .workflow-step:last-child::after {
+    display: none;
+  }
+  .workflow-step .step-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .workflow-step:nth-child(1) .step-circle { background: var(--accent-bg); color: var(--accent); }
+  .workflow-step:nth-child(2) .step-circle { background: var(--green-bg); color: var(--green); }
+  .workflow-step:nth-child(3) .step-circle { background: var(--purple-bg); color: var(--purple); }
+  .workflow-step .step-content {
+    flex: 1;
+  }
+  .workflow-step .step-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .workflow-step .step-desc {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.3;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  
+  /* PANEL STEP BADGES */
+  .panel-step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: white;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .panel-step-badge.step-2 {
+    background: var(--green);
+  }
+
+  /* PANELS */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-header h2 {
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+  }
+  .panel-header .icon {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .panel-body { padding: 20px; }
+
+  /* INPUT GROUPS */
+  .input-group {
+    margin-bottom: 20px;
+  }
+  .input-group:last-child { margin-bottom: 0; }
+
+  .input-group label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .input-group .hint {
+    font-size: 11px; color: var(--ink-2);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .slider-row {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    background: var(--surface-3);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+  .slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(42,75,160,0.3);
+    cursor: grab;
+  }
+  .slider-row input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(42,75,160,0.3);
+    cursor: grab;
+  }
+  .slider-value {
+    font-family: var(--font-mono);
+    font-size: 14px; font-weight: 600;
+    color: var(--accent);
+    min-width: 64px;
+    text-align: right;
+    -moz-appearance: textfield;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-2);
+    padding: 2px 6px;
+    width: 80px;
+    outline: none;
+  }
+  .slider-value:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg);
+  }
+  .slider-value::-webkit-inner-spin-button,
+  .slider-value::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+  .slider-prefix {
+    font-family: var(--font-mono);
+    font-size: 14px; font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* POWER USER GROUPS */
+  #power-groups { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+  .power-group {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+  .power-group .pg-field { display: flex; flex-direction: column; gap: 4px; }
+  .power-group .pg-field label {
+    font-size: 10px; font-weight: 700; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin: 0;
+  }
+  .power-group .pg-input-wrap { position: relative; }
+  .power-group .pg-input-wrap.has-prefix::before {
+    content: '$';
+    position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent);
+    pointer-events: none;
+  }
+  .power-group input[type="number"] {
+    font-family: var(--font-mono);
+    font-size: 13px; font-weight: 600;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 5px 8px;
+    width: 100%;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .power-group .pg-input-wrap.has-prefix input { padding-left: 18px; }
+  .power-group input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg);
+  }
+  .power-group .pg-remove {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 0 10px;
+    font-size: 14px; font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    height: 28px;
+  }
+  .power-group .pg-remove:hover { border-color: var(--red); }
+  .power-group .pg-remove:disabled { opacity: 0.3; cursor: not-allowed; }
+  .add-group-btn {
+    width: 100%;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px dashed var(--accent);
+    border-radius: 6px;
+    padding: 8px;
+    font-family: var(--font-body);
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: all 0.15s;
+  }
+  .add-group-btn:hover { background: var(--accent); color: white; }
+  .power-groups-summary {
+    font-size: 11px;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    padding: 4px 2px;
+  }
+
+  /* TOGGLE */
+  .toggle-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 0 -20px;
+  }
+  .toggle-row > label:first-child {
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    flex: 1;
+  }
+  .toggle-row .toggle-desc {
+    font-size: 11px; color: var(--ink-2); font-weight: 400;
+  }
+  .toggle-switch {
+    position: relative;
+    width: 40px; min-width: 40px; height: 22px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .toggle-switch input {
+    opacity: 0; width: 0; height: 0;
+  }
+  .toggle-switch .slider {
+    position: absolute; inset: 0;
+    background: var(--border-strong);
+    border-radius: 11px;
+    transition: background 0.2s;
+  }
+  .toggle-switch .slider::before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .toggle-switch input:checked + .slider { background: var(--accent); }
+  .toggle-switch input:checked + .slider::before { transform: translateX(18px); }
+
+  /* DIVIDER */
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+  .section-title {
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+    color: var(--ink-2);
+    margin-bottom: 14px;
+  }
+
+  /* RESULTS PANEL */
+  .result-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--surface-3);
+    row-gap: 4px;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .result-label {
+    font-size: 13px; color: var(--ink);
+    font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .result-row .result-label .step-num {
+    font-family: var(--font-mono);
+    font-size: 10px; font-weight: 700;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-bg);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .result-row .result-value {
+    font-family: var(--font-mono);
+    font-size: 14px; font-weight: 600;
+    color: var(--ink);
+  }
+  .result-row .result-formula {
+    grid-column: 1 / -1;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    padding-left: 28px;
+    margin-top: -2px;
+    line-height: 1.4;
+  }
+  .result-row .result-formula .fval { color: var(--accent); font-weight: 500; }
+
+  /* TOTAL ROW */
+  .total-row {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--accent-bg);
+    border-radius: 8px;
+    border: 1px solid rgba(42,75,160,0.15);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .total-row .total-label {
+    font-size: 13px; font-weight: 600; color: var(--accent);
+  }
+  .total-row .total-value {
+    font-family: var(--font-mono);
+    font-size: 22px; font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* WARNINGS */
+  .warnings {
+    margin-top: 16px;
+  }
+  .warning-card {
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    display: none;
+  }
+  .warning-card:last-child { margin-bottom: 0; }
+  .warning-card.visible { display: block; }
+  .warning-card.amber {
+    background: var(--amber-bg);
+    border: 1px solid rgba(163,95,0,0.2);
+    color: #6b3e00;
+  }
+  .warning-card.red {
+    background: var(--red-bg);
+    border: 1px solid rgba(179,38,30,0.2);
+    color: #7a1a14;
+  }
+  .warning-card.green {
+    background: var(--green-bg);
+    border: 1px solid rgba(19,122,74,0.2);
+    color: #0a5232;
+  }
+  .warning-card strong { font-weight: 700; }
+
+  /* BREAKDOWN BAR */
+  .breakdown {
+    margin-top: 20px;
+  }
+  .breakdown-title {
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+    color: var(--ink-2);
+    margin-bottom: 10px;
+  }
+  .bar-container {
+    height: 32px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+  }
+  .bar-seg {
+    height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px; font-weight: 600;
+    color: white;
+    transition: width 0.4s ease;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .bar-seg.seats { background: var(--accent); }
+  .bar-seg.pool { background: var(--teal); }
+  .bar-seg.metered { background: var(--amber); }
+  .bar-seg.buffer { background: var(--purple); opacity: 0.7; }
+
+  .bar-legend {
+    display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .bar-legend span {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--ink);
+  }
+  .bar-legend .dot {
+    width: 10px; height: 10px; border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .bar-legend .dot.seats { background: var(--accent); }
+  .bar-legend .dot.pool { background: var(--teal); }
+  .bar-legend .dot.metered { background: var(--amber); }
+  .bar-legend .dot.buffer { background: var(--purple); opacity: 0.7; }
+
+  /* CC Section (conditional) */
+  .cc-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .cc-section.visible { display: block; }
+
+  /* FORMULA PANEL */
+  .formula-panel {
+    margin-top: 24px;
+  }
+  .formula-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+  .formula-box .hl { color: var(--accent); font-weight: 600; }
+  .formula-box .val { color: var(--green); font-weight: 600; }
+  .formula-box .comment { color: var(--ink-3); }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel-body[style*="grid-template-columns"] {
+      grid-template-columns: 1fr !important;
+    }
+    .workflow-steps { flex-direction: column; }
+    .workflow-step::after { display: none; }
+    .workflow-step { min-width: auto; }
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* MODEL REFERENCE TABLE */
+  .model-section {
+    margin-top: 24px;
+  }
+  .model-table-container {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .model-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .model-table th {
+    background: var(--surface-2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .model-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--surface-3);
+    color: var(--ink);
+  }
+  .model-table tr:last-child td { border-bottom: none; }
+  .model-table tr:hover td { background: var(--surface-2); }
+  .model-table .model-name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .model-table .price {
+    font-family: var(--font-mono);
+    color: var(--ink);
+  }
+  .model-table .cost {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .model-table .credits {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--green);
+  }
+  .model-section .formula-note {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .model-section .formula-note code {
+    font-family: var(--font-mono);
+    background: var(--surface-3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  /* MODEL CALCULATOR */
+  .model-calc-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 700px) {
+    .model-calc-inputs { grid-template-columns: 1fr; }
+  }
+  .model-calc-inputs .input-group label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .model-calc-inputs .input-group .hint {
+    font-size: 11px; color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+  .model-calc-inputs input,
+  .model-calc-inputs select {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .model-calc-inputs input:focus,
+  .model-calc-inputs select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-bg);
+  }
+  .model-result-card {
+    background: linear-gradient(135deg, var(--purple-bg) 0%, var(--accent-bg) 100%);
+    border: 1px solid rgba(91,58,166,0.2);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+  }
+  .model-result-item {
+    text-align: center;
+  }
+  .model-result-item .label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+  .model-result-item .value {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--purple);
+  }
+  .model-result-item .value.cost { color: var(--accent); }
+  .model-result-item .value.credits { color: var(--green); }
+  .model-result-item .formula {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+  .model-table tr.selected td {
+    background: var(--accent-bg);
+  }
+  .model-table tr {
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <a href="index.html" class="home-btn" title="Back to toolkit">← Home</a>
+      <span class="mark">CALCULATOR</span>
+      <h1>GitHub Copilot <em>· Budget Planner</em></h1>
+    </div>
+    <span class="subtitle">Size your Enterprise Level Budget from real numbers</span>
+  </header>
+
+  <!-- INTRO SECTION -->
+  <div class="intro-section">
+    <h2>👋 Welcome! Here's how to use this calculator</h2>
+    <p>This tool helps you determine the optimal <strong>Enterprise Level Budget (ELB)</strong> for GitHub Copilot based on your organization's seat count and user budgets.</p>
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <div class="step-circle">1</div>
+        <div class="step-content">
+          <div class="step-title">Configure Inputs</div>
+          <div class="step-desc">Enter your seat counts and set user budget limits in the left panel</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-circle">2</div>
+        <div class="step-content">
+          <div class="step-title">Review Results</div>
+          <div class="step-desc">See your recommended Enterprise Level Budget and monthly cost breakdown in the right panel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT: Inputs -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-step-badge">Step 1</span>
+        <div class="icon" style="background:var(--accent-bg); color:var(--accent);">⚙</div>
+        <h2>Configure Your Settings</h2>
+      </div>
+      <div class="panel-body">
+        <p style="font-size: 12px; color: var(--ink-3); margin-bottom: 16px; line-height: 1.5;">
+          Start here! Adjust the sliders below to match your organization's GitHub Copilot setup. Results update automatically.
+        </p>
+        <div class="section-title">Seat Counts</div>
+
+        <div class="input-group">
+          <label>Copilot Business Seats</label>
+          <div class="hint">$19/seat — includes 1,900 AI credits each</div>
+          <div class="slider-row">
+            <input type="range" id="biz-seats" min="0" max="100000" value="80" step="5">
+            <input type="number" class="slider-value" id="biz-seats-val" value="80" min="0" max="100000" step="5">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Copilot Enterprise Seats</label>
+          <div class="hint">$39/seat — includes 3,900 AI credits each</div>
+          <div class="slider-row">
+            <input type="range" id="ent-seats" min="0" max="100000" value="20" step="5">
+            <input type="number" class="slider-value" id="ent-seats-val" value="20" min="0" max="100000" step="5">
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-title">User Budgets</div>
+
+        <div class="input-group">
+          <label>User Level Budget (universal default)</label>
+          <div class="hint">Per-user monthly pool cap (recommended: $50)</div>
+          <div class="slider-row">
+            <input type="range" id="ulb" min="0" max="200" value="50" step="5">
+            <span class="slider-prefix">$</span><input type="number" class="slider-value" id="ulb-val" value="50" min="0" max="200" step="5">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Power User Groups</label>
+          <div class="hint">Create one or more groups of power users — each with its own count &amp; Individual User Budget</div>
+          <div id="power-groups"></div>
+          <button type="button" id="add-power-group" class="add-group-btn">+ Add Power User Group</button>
+          <div class="power-groups-summary" id="power-groups-summary"></div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <div class="toggle-row" style="margin: 0 -20px 0 -20px; border-top: 1px solid var(--border); border-bottom: none;">
+          <label>
+            Cost Center budgets
+            <div class="toggle-desc">ON = each cost center has its own budget; the Enterprise Level Budget then covers only non-cost-center users</div>
+          </label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="exclusion-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="cc-section" id="cc-section">
+          <div class="input-group">
+            <label>Number of Cost Centers</label>
+            <div class="slider-row">
+              <input type="range" id="cc-count" min="1" max="10" value="3" step="1">
+              <input type="number" class="slider-value" id="cc-count-val" value="3" min="1" max="10" step="1">
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Average CC Budget</label>
+            <div class="hint">Caps overage spend per team — only applies after pool is exhausted. This is a ceiling, not a guaranteed charge.</div>
+            <div class="slider-row">
+              <input type="range" id="cc-budget" min="50" max="2000" value="300" step="50">
+              <span class="slider-prefix">$</span><input type="number" class="slider-value" id="cc-budget-val" value="300" min="50" max="2000" step="50">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div class="panel" id="results-panel">
+      <div class="panel-header">
+        <span class="panel-step-badge step-2">Step 2</span>
+        <div class="icon" style="background:var(--green-bg); color:var(--green);">📊</div>
+        <h2>Review Your Results</h2>
+      </div>
+      <div class="panel-body">
+        <p style="font-size: 12px; color: var(--ink-3); margin-bottom: 16px; line-height: 1.5;">
+          These calculations update in real-time as you adjust settings. The recommended Enterprise Level Budget is shown in step 4 below.
+        </p>
+        <div class="section-title">Step-by-Step Calculation</div>
+
+        <div class="result-row">
+          <span class="result-label"><span class="step-num">1</span> Pool value (pre-paid)</span>
+          <span class="result-value" id="r-pool">$2,300</span>
+          <span class="result-formula" id="f-pool">(80 × $19) + (20 × $39)</span>
+          <span class="result-formula" id="f-pool-aic" style="color:var(--teal); font-size:10px; margin-top:2px;">= 230,000 AI credits (1 credit = $0.01)</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label"><span class="step-num">2</span> Max expected usage</span>
+          <span class="result-value" id="r-max-draw">$2,750</span>
+          <span class="result-formula" id="f-max-draw">(90 × $50) + (10 × $100)</span>
+          <span class="result-formula" id="f-max-draw-aic" style="color:var(--teal); font-size:10px; margin-top:2px;">= 275,000 AI credits</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label"><span class="step-num">3</span> Post-pool additional spend</span>
+          <span class="result-value" id="r-additional">$450</span>
+          <span class="result-formula" id="f-additional">max(0, $2,750 − $2,300)</span>
+          <span class="result-formula" style="color:var(--ink-3); font-size:10px; margin-top:2px;">💡 Extra metered charges that kick in after pre-paid credits are exhausted. If draw ≤ pool, this is $0 — no extra bill.</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label"><span class="step-num">4</span> Recommended Enterprise Level Budget (ELB) + 10% buffer</span>
+          <span class="result-value" id="r-esl">$495</span>
+          <span class="result-formula" id="f-esl">$450 × 1.10</span>
+        </div>
+
+        <div class="total-row">
+          <div>
+            <span class="total-label">Maximum monthly bill</span>
+            <div id="r-total-breakdown" style="font-family:var(--font-mono); font-size:11px; color:var(--accent); margin-top:4px; opacity:0.85;"></div>
+          </div>
+          <span class="total-value" id="r-total">$3,575</span>
+        </div>
+
+        <!-- Breakdown bar -->
+        <div class="breakdown">
+          <div class="breakdown-title">What You Actually Pay</div>
+          <div class="bar-container" id="bar-container">
+            <div class="bar-seg seats" id="bar-seats">Seats</div>
+            <div class="bar-seg metered" id="bar-metered">Metered</div>
+          </div>
+          <div class="bar-legend">
+            <span><span class="dot seats"></span>Seat fees (pool included — no extra charge)</span>
+            <span><span class="dot metered"></span>Metered overage (only if pool runs out)</span>
+          </div>
+        </div>
+
+        <!-- Warnings -->
+        <div class="warnings">
+          <div class="warning-card green" id="warn-healthy">
+            <strong>✓ Healthy configuration.</strong> Pool covers all user consumption. Metered charges should be rare or zero.
+          </div>
+          <div class="warning-card amber" id="warn-metered">
+            <strong>⚠ Metered charges expected.</strong> Max draw exceeds pool value. Users will trigger metered billing once the pool is exhausted. Set <strong>Additional usage allowed → not allowed</strong> on the Enterprise Level Budget to make this a hard stop.
+          </div>
+          <div class="warning-card red" id="warn-no-ulb">
+            <strong>⛔ No per-user fairness.</strong> Without a User Level Budget, one user or agent can drain the entire pool overnight, blocking everyone else.
+          </div>
+          <div class="warning-card amber" id="warn-exclusion">
+            <strong>⚠ Cost Center budgets ON:</strong> The Enterprise Level Budget only covers non-cost-center users. Ensure every cost center has its own budget — otherwise those teams are uncapped.
+          </div>
+        </div>
+      </div>
+
+      <!-- Formula: Live Calculation -->
+      <div class="formula-panel" style="padding: 0 20px 20px;">
+        <div class="section-title" style="margin-bottom: 8px;">Your Calculation (live)</div>
+        <div class="formula-box" id="formula-box">
+          <span class="comment">// loading…</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODEL TOKEN CONSUMPTION CALCULATOR -->
+  <div class="model-section">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="icon" style="background:var(--purple-bg); color:var(--purple);">🧮</div>
+        <h2>Model Token Cost Calculator</h2>
+      </div>
+      <div class="panel-body">
+        <div class="formula-note">
+          <strong>Formula:</strong> <code>Monthly Cost = (Input M × input price/1M) + (Output M × output price/1M)</code><br>
+          <strong>AI Credits:</strong> <code>1 credit = $0.01</code> → <code>Credits = Monthly Cost × 100</code>
+        </div>
+
+        <!-- Calculator Inputs -->
+        <div class="model-calc-inputs">
+          <div class="input-group">
+            <label>Input Tokens (Millions)</label>
+            <div class="hint">Per developer / month</div>
+            <input type="number" id="model-input-tokens" value="50" min="0" max="1000" step="1">
+          </div>
+          <div class="input-group">
+            <label>Output Tokens (Millions)</label>
+            <div class="hint">Per developer / month</div>
+            <input type="number" id="model-output-tokens" value="20" min="0" max="1000" step="1">
+          </div>
+          <div class="input-group">
+            <label>Select Model</label>
+            <div class="hint">Click table row or use dropdown</div>
+            <select id="model-select">
+              <option value="GPT-5.4 nano" data-input="0.20" data-output="1.25">GPT-5.4 nano</option>
+              <option value="Grok Code Fast 1" data-input="0.20" data-output="1.50">Grok Code Fast 1</option>
+              <option value="GPT-5 mini" data-input="0.25" data-output="2.00">GPT-5 mini</option>
+              <option value="Raptor mini" data-input="0.25" data-output="2.00">Raptor mini</option>
+              <option value="Gemini 3 Flash" data-input="0.50" data-output="3.00">Gemini 3 Flash</option>
+              <option value="GPT-5.4 mini" data-input="0.75" data-output="4.50">GPT-5.4 mini</option>
+              <option value="Claude Haiku 4.5" data-input="1.00" data-output="5.00" selected>Claude Haiku 4.5</option>
+              <option value="GPT-4.1" data-input="2.00" data-output="8.00">GPT-4.1</option>
+              <option value="Gemini 2.5 Pro" data-input="1.25" data-output="10.00">Gemini 2.5 Pro</option>
+              <option value="Goldeneye" data-input="1.25" data-output="10.00">Goldeneye</option>
+              <option value="Gemini 3.1 Pro" data-input="2.00" data-output="12.00">Gemini 3.1 Pro</option>
+              <option value="GPT-5.2" data-input="1.75" data-output="14.00">GPT-5.2</option>
+              <option value="GPT-5.2-Codex" data-input="1.75" data-output="14.00">GPT-5.2-Codex</option>
+              <option value="GPT-5.3-Codex" data-input="1.75" data-output="14.00">GPT-5.3-Codex</option>
+              <option value="GPT-5.4" data-input="2.50" data-output="15.00">GPT-5.4</option>
+              <option value="Claude Sonnet 4" data-input="3.00" data-output="15.00">Claude Sonnet 4</option>
+              <option value="Claude Sonnet 4.5" data-input="3.00" data-output="15.00">Claude Sonnet 4.5</option>
+              <option value="Claude Sonnet 4.6" data-input="3.00" data-output="15.00">Claude Sonnet 4.6</option>
+              <option value="Claude Opus 4.5" data-input="5.00" data-output="25.00">Claude Opus 4.5</option>
+              <option value="Claude Opus 4.6" data-input="5.00" data-output="25.00">Claude Opus 4.6</option>
+              <option value="Claude Opus 4.7" data-input="5.00" data-output="25.00">Claude Opus 4.7</option>
+              <option value="GPT-5.5" data-input="5.00" data-output="30.00">GPT-5.5</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Result Card -->
+        <div class="model-result-card">
+          <div class="model-result-item">
+            <div class="label">Selected Model</div>
+            <div class="value" id="model-result-name" style="font-size:18px;">Claude Haiku 4.5</div>
+          </div>
+          <div class="model-result-item">
+            <div class="label">Input Price / 1M</div>
+            <div class="value" id="model-result-input-price">$1.00</div>
+          </div>
+          <div class="model-result-item">
+            <div class="label">Output Price / 1M</div>
+            <div class="value" id="model-result-output-price">$5.00</div>
+          </div>
+          <div class="model-result-item">
+            <div class="label">Monthly Cost</div>
+            <div class="value cost" id="model-result-cost">$150.00</div>
+            <div class="formula" id="model-result-formula">(50 × $1.00) + (20 × $5.00)</div>
+          </div>
+          <div class="model-result-item">
+            <div class="label">AI Credits Consumed</div>
+            <div class="value credits" id="model-result-credits">15,000</div>
+            <div class="formula">Monthly Cost × 100</div>
+          </div>
+        </div>
+        
+        <div class="section-title" style="margin-top:24px;">All Models Reference (click to select)</div>
+        <div class="model-table-container">
+          <table class="model-table" id="model-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Input / 1M</th>
+                <th>Output / 1M</th>
+                <th>Monthly Cost</th>
+                <th>AI Credits</th>
+              </tr>
+            </thead>
+            <tbody id="model-table-body">
+              <!-- Rows generated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// === ELEMENTS ===
+const sliders = {
+  bizSeats:   document.getElementById('biz-seats'),
+  entSeats:   document.getElementById('ent-seats'),
+  ulb:        document.getElementById('ulb'),
+  ccCount:    document.getElementById('cc-count'),
+  ccBudget:   document.getElementById('cc-budget'),
+};
+const vals = {
+  bizSeats:   document.getElementById('biz-seats-val'),
+  entSeats:   document.getElementById('ent-seats-val'),
+  ulb:        document.getElementById('ulb-val'),
+  ccCount:    document.getElementById('cc-count-val'),
+  ccBudget:   document.getElementById('cc-budget-val'),
+};
+const exclusionToggle = document.getElementById('exclusion-toggle');
+const ccSection = document.getElementById('cc-section');
+
+// === POWER USER GROUPS ===
+let powerGroups = [{ count: 10, budget: 100 }];
+const powerGroupsEl = document.getElementById('power-groups');
+const powerGroupsSummaryEl = document.getElementById('power-groups-summary');
+
+function renderPowerGroups() {
+  powerGroupsEl.innerHTML = '';
+  powerGroups.forEach((g, idx) => {
+    const row = document.createElement('div');
+    row.className = 'power-group';
+    row.innerHTML = `
+      <div class="pg-field">
+        <label>Group ${idx + 1} — Users</label>
+        <div class="pg-input-wrap">
+          <input type="number" class="pg-count" min="0" max="100000" step="1" value="${g.count}">
+        </div>
+      </div>
+      <div class="pg-field">
+        <label>Individual Budget</label>
+        <div class="pg-input-wrap has-prefix">
+          <input type="number" class="pg-budget" min="0" max="10000" step="5" value="${g.budget}">
+        </div>
+      </div>
+      <button type="button" class="pg-remove" title="Remove group" ${powerGroups.length === 1 ? 'disabled' : ''}>×</button>
+    `;
+    row.querySelector('.pg-count').addEventListener('input', e => {
+      powerGroups[idx].count = Math.max(0, +e.target.value || 0);
+      calculate();
+    });
+    row.querySelector('.pg-budget').addEventListener('input', e => {
+      powerGroups[idx].budget = Math.max(0, +e.target.value || 0);
+      calculate();
+    });
+    row.querySelector('.pg-remove').addEventListener('click', () => {
+      if (powerGroups.length > 1) {
+        powerGroups.splice(idx, 1);
+        renderPowerGroups();
+        calculate();
+      }
+    });
+    powerGroupsEl.appendChild(row);
+  });
+}
+
+document.getElementById('add-power-group').addEventListener('click', () => {
+  powerGroups.push({ count: 10, budget: 100 });
+  renderPowerGroups();
+  calculate();
+});
+
+function powerTotals() {
+  const count = powerGroups.reduce((s, g) => s + (+g.count || 0), 0);
+  const draw  = powerGroups.reduce((s, g) => s + ((+g.count || 0) * (+g.budget || 0)), 0);
+  return { count, draw };
+}
+
+// === FORMAT ===
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('en-US');
+}
+
+// === CALCULATE ===
+function calculate() {
+  const bizSeats   = +sliders.bizSeats.value;
+  const entSeats   = +sliders.entSeats.value;
+  const ulb        = +sliders.ulb.value;
+  const { count: powerCount, draw: powerDraw } = powerTotals();
+  const exclusion  = exclusionToggle.checked;
+  const ccCount    = +sliders.ccCount.value;
+  const ccBudget   = +sliders.ccBudget.value;
+
+  const totalSeats = bizSeats + entSeats;
+  const regularUsers = Math.max(0, totalSeats - powerCount);
+
+  // Step 1: Pool value
+  const poolValue = (bizSeats * 19) + (entSeats * 39);
+
+  // Step 2: Max draw
+  const maxDraw = (regularUsers * ulb) + powerDraw;
+
+  // Step 3: Post-pool additional spend
+  const additionalSpend = Math.max(0, maxDraw - poolValue);
+
+  // Step 4: ESL recommendation (+ 10% buffer)
+  const eslRecommended = additionalSpend * 1.10;
+
+  // Seat fees
+  const seatFees = (bizSeats * 19) + (entSeats * 39);
+
+  // Worst-case bill
+  let worstCase;
+  if (exclusion) {
+    const ccTotal = ccCount * ccBudget;
+    worstCase = seatFees + eslRecommended + ccTotal;
+  } else {
+    worstCase = seatFees + eslRecommended;
+  }
+
+  // Update results
+  document.getElementById('r-pool').textContent = fmt(poolValue);
+  document.getElementById('r-max-draw').textContent = fmt(maxDraw);
+  document.getElementById('r-additional').textContent = fmt(additionalSpend);
+  document.getElementById('r-esl').textContent = fmt(eslRecommended);
+  document.getElementById('r-total').textContent = fmt(worstCase);
+
+  // Update total breakdown explanation
+  const breakdownEl = document.getElementById('r-total-breakdown');
+  if (exclusion) {
+    const ccTotal = ccCount * ccBudget;
+    breakdownEl.textContent = `= ${fmt(seatFees)} seats + ${fmt(eslRecommended)} overage cap + ${fmt(ccTotal)} CC budgets (cap, not guaranteed spend)`;
+  } else if (eslRecommended > 0) {
+    breakdownEl.textContent = `= ${fmt(seatFees)} seats + ${fmt(eslRecommended)} overage cap`;
+  } else {
+    breakdownEl.textContent = `= ${fmt(seatFees)} seats only (pool covers all usage — no overage)`;
+  }
+
+  // Update inline formulas
+  const totalAICs = (bizSeats * 1900) + (entSeats * 3900);
+  document.getElementById('f-pool').textContent = `(${bizSeats} Biz × $19) + (${entSeats} Ent × $39)`;
+  document.getElementById('f-pool-aic').textContent = `= ${totalAICs.toLocaleString('en-US')} AI credits (1 credit = $0.01)`;
+  const maxDrawAICs = maxDraw * 100;
+  const powerBreakdown = powerGroups
+    .filter(g => (+g.count || 0) > 0)
+    .map(g => `(${g.count} × $${g.budget})`)
+    .join(' + ') || '(0 × $0)';
+  document.getElementById('f-max-draw').innerHTML = `(${regularUsers} regular × $${ulb}) + ${powerBreakdown}`
+    + `<br><span style="color:var(--ink-3); font-size:10px;">💡 ${bizSeats} Biz + ${entSeats} Ent = ${totalSeats} total seats − ${powerCount} power users = ${regularUsers} regular users</span>`;
+  document.getElementById('f-max-draw-aic').textContent = `= ${maxDrawAICs.toLocaleString('en-US')} AI credits`;
+  document.getElementById('f-additional').textContent = `max(0, ${fmt(maxDraw)} − ${fmt(poolValue)})`;
+  document.getElementById('f-esl').textContent = `${fmt(additionalSpend)} × 1.10`;
+
+  // Power groups summary
+  const powerOver = powerCount > totalSeats;
+  powerGroupsSummaryEl.innerHTML = powerOver
+    ? `<span style="color:var(--red); font-weight:600;">⚠ ${powerCount} power users &gt; ${totalSeats} total seats — increase seat count</span>`
+    : `Σ <strong>${powerCount}</strong> power users · <strong>${regularUsers}</strong> regular users (${totalSeats} seats − ${powerCount} power) · max draw <strong>${fmt(powerDraw)}</strong>`;
+
+  // Update bar
+  const barSeats = document.getElementById('bar-seats');
+  const barMetered = document.getElementById('bar-metered');
+
+  const meteredUsed = additionalSpend > 0 ? eslRecommended : 0;
+  const barTotal = seatFees + meteredUsed;
+
+  barSeats.style.width = ((seatFees / barTotal) * 100) + '%';
+  barSeats.textContent = seatFees > 0 ? fmt(seatFees) : '';
+  barMetered.style.width = ((meteredUsed / barTotal) * 100) + '%';
+  barMetered.textContent = meteredUsed > 0 ? fmt(meteredUsed) : '';
+
+  // Warnings
+  document.getElementById('warn-healthy').classList.toggle('visible', additionalSpend === 0 && totalSeats > 0);
+  document.getElementById('warn-metered').classList.toggle('visible', additionalSpend > 0);
+  document.getElementById('warn-no-ulb').classList.toggle('visible', ulb >= 200 && totalSeats > 20);
+  document.getElementById('warn-exclusion').classList.toggle('visible', exclusion);
+
+  // CC section visibility
+  ccSection.classList.toggle('visible', exclusion);
+
+  // Formula
+  const formulaBox = document.getElementById('formula-box');
+  let formula = '';
+  formula += `<span class="hl">Pool</span>  = (${bizSeats} × $19) + (${entSeats} × $39) = <span class="val">${fmt(poolValue)}</span>\n`;
+  formula += `<span class="hl">Draw</span>  = (${regularUsers} × $${ulb}) + ${powerBreakdown} = <span class="val">${fmt(maxDraw)}</span>\n`;
+  formula += `<span class="hl">Extra</span> = max(0, ${fmt(maxDraw)} − ${fmt(poolValue)}) = <span class="val">${fmt(additionalSpend)}</span>\n`;
+  formula += `<span class="hl">ELB</span>   = ${fmt(additionalSpend)} × 1.10 = <span class="val">${fmt(eslRecommended)}</span>\n`;
+  formula += `<span class="comment">────────────────────────────────────</span>\n`;
+  if (exclusion) {
+    formula += `<span class="hl">Bill</span>  = ${fmt(seatFees)} <span class="comment">(seats)</span> + ${fmt(eslRecommended)} <span class="comment">(ELB)</span> + ${ccCount}×${fmt(ccBudget)} <span class="comment">(CCs)</span>\n`;
+    formula += `      = <span class="val">${fmt(worstCase)}</span> <span class="comment">worst-case/month</span>`;
+  } else {
+    formula += `<span class="hl">Bill</span>  = ${fmt(seatFees)} <span class="comment">(seats)</span> + ${fmt(eslRecommended)} <span class="comment">(metered cap)</span>\n`;
+    formula += `      = <span class="val">${fmt(worstCase)}</span> <span class="comment">worst-case/month</span>`;
+  }
+  formulaBox.innerHTML = formula;
+}
+
+// === EVENTS ===
+// Range slider → Number input sync
+Object.keys(sliders).forEach(key => {
+  sliders[key].addEventListener('input', () => {
+    vals[key].value = sliders[key].value;
+    calculate();
+  });
+});
+// Number input → Range slider sync
+Object.keys(vals).forEach(key => {
+  vals[key].addEventListener('input', () => {
+    sliders[key].value = vals[key].value;
+    calculate();
+  });
+});
+exclusionToggle.addEventListener('change', calculate);
+
+// Initial render
+renderPowerGroups();
+calculate();
+
+// === MODEL TOKEN CALCULATOR ===
+const modelData = [
+  { name: 'GPT-5.4 nano', input: 0.20, output: 1.25 },
+  { name: 'Grok Code Fast 1', input: 0.20, output: 1.50 },
+  { name: 'GPT-5 mini', input: 0.25, output: 2.00 },
+  { name: 'Raptor mini', input: 0.25, output: 2.00 },
+  { name: 'Gemini 3 Flash', input: 0.50, output: 3.00 },
+  { name: 'GPT-5.4 mini', input: 0.75, output: 4.50 },
+  { name: 'Claude Haiku 4.5', input: 1.00, output: 5.00 },
+  { name: 'GPT-4.1', input: 2.00, output: 8.00 },
+  { name: 'Gemini 2.5 Pro', input: 1.25, output: 10.00 },
+  { name: 'Goldeneye', input: 1.25, output: 10.00 },
+  { name: 'Gemini 3.1 Pro', input: 2.00, output: 12.00 },
+  { name: 'GPT-5.2', input: 1.75, output: 14.00 },
+  { name: 'GPT-5.2-Codex', input: 1.75, output: 14.00 },
+  { name: 'GPT-5.3-Codex', input: 1.75, output: 14.00 },
+  { name: 'GPT-5.4', input: 2.50, output: 15.00 },
+  { name: 'Claude Sonnet 4', input: 3.00, output: 15.00 },
+  { name: 'Claude Sonnet 4.5', input: 3.00, output: 15.00 },
+  { name: 'Claude Sonnet 4.6', input: 3.00, output: 15.00 },
+  { name: 'Claude Opus 4.5', input: 5.00, output: 25.00 },
+  { name: 'Claude Opus 4.6', input: 5.00, output: 25.00 },
+  { name: 'Claude Opus 4.7', input: 5.00, output: 25.00 },
+  { name: 'GPT-5.5', input: 5.00, output: 30.00 },
+];
+
+const modelInputTokens = document.getElementById('model-input-tokens');
+const modelOutputTokens = document.getElementById('model-output-tokens');
+const modelSelect = document.getElementById('model-select');
+const modelTableBody = document.getElementById('model-table-body');
+
+function fmtPrice(n) {
+  return '$' + n.toFixed(2);
+}
+
+function fmtCredits(n) {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+function calculateModelCost(inputM, outputM, inputPrice, outputPrice) {
+  return (inputM * inputPrice) + (outputM * outputPrice);
+}
+
+function updateModelTable() {
+  const inputM = parseFloat(modelInputTokens.value) || 0;
+  const outputM = parseFloat(modelOutputTokens.value) || 0;
+  const selectedModel = modelSelect.value;
+
+  let html = '';
+  modelData.forEach(model => {
+    const cost = calculateModelCost(inputM, outputM, model.input, model.output);
+    const credits = cost * 100;
+    const isSelected = model.name === selectedModel ? ' class="selected"' : '';
+    html += `<tr${isSelected} data-model="${model.name}">`;
+    html += `<td class="model-name">${model.name}</td>`;
+    html += `<td class="price">${fmtPrice(model.input)}</td>`;
+    html += `<td class="price">${fmtPrice(model.output)}</td>`;
+    html += `<td class="cost">${fmtPrice(cost)}</td>`;
+    html += `<td class="credits">${fmtCredits(credits)}</td>`;
+    html += '</tr>';
+  });
+  modelTableBody.innerHTML = html;
+
+  // Add click handlers to rows
+  modelTableBody.querySelectorAll('tr').forEach(row => {
+    row.addEventListener('click', () => {
+      const modelName = row.dataset.model;
+      modelSelect.value = modelName;
+      updateModelResult();
+    });
+  });
+}
+
+function updateModelResult() {
+  const inputM = parseFloat(modelInputTokens.value) || 0;
+  const outputM = parseFloat(modelOutputTokens.value) || 0;
+  const selectedOption = modelSelect.options[modelSelect.selectedIndex];
+  const modelName = selectedOption.value;
+  const inputPrice = parseFloat(selectedOption.dataset.input);
+  const outputPrice = parseFloat(selectedOption.dataset.output);
+
+  const cost = calculateModelCost(inputM, outputM, inputPrice, outputPrice);
+  const credits = cost * 100;
+
+  document.getElementById('model-result-name').textContent = modelName;
+  document.getElementById('model-result-input-price').textContent = fmtPrice(inputPrice);
+  document.getElementById('model-result-output-price').textContent = fmtPrice(outputPrice);
+  document.getElementById('model-result-cost').textContent = fmtPrice(cost);
+  document.getElementById('model-result-formula').textContent = `(${inputM} × ${fmtPrice(inputPrice)}) + (${outputM} × ${fmtPrice(outputPrice)})`;
+  document.getElementById('model-result-credits').textContent = fmtCredits(credits);
+
+  updateModelTable();
+}
+
+// Event listeners for model calculator
+modelInputTokens.addEventListener('input', updateModelResult);
+modelOutputTokens.addEventListener('input', updateModelResult);
+modelSelect.addEventListener('change', updateModelResult);
+
+// Initial render for model calculator
+updateModelResult();
+</script>
+  <div class="ubb-disclaimer" style="max-width:900px;margin:40px auto 24px;padding:16px 20px;border-top:1px solid #e3ded3;font-size:11px;line-height:1.6;color:#4a5160;text-align:center;font-style:italic;">
+    This content has been authored by Microsoft Asia Developer GBB and is based on publicly available GitHub Copilot documentation. It has not been validated across all supported configurations. While the team makes continuous efforts to stay aligned with the latest documentation, users are advised to verify details against official GitHub documentation before making any decisions.
+  </div>
+</body>
+</html>
